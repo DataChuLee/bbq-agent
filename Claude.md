@@ -50,6 +50,10 @@
 - 프론트 개발 서버: `cd frontend && npm run dev`
 - 프론트 린트: `cd frontend && npm run lint`
 
+## 하네스
+- 작업 흐름(spec → tdd → review → commit → ship), 게이트, 금지 사항은 `.claude/CLAUDE.md`를 따른다.
+- 테스트·린트 도구 설정은 `pyproject.toml`에 있다. 의존성 기준은 `requirements.txt`다.
+
 ## 공통 작업 원칙
 - 백엔드 에이전트 로직은 `graph/`, `tools/`에 둔다.
 - UI 관련 변경은 `frontend/src/` 안에서 처리한다.

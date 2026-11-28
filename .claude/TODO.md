@@ -1,0 +1,20 @@
+# .claude 하네스 TODO
+
+## DONE
+- [x] 기존 PowerShell 하네스(훅 5개, harness-* 스킬, /harness) 제거
+- [x] 바탕화면 하네스 이식: guard·gate 훅, builder·reviewer, spec·tdd·eval·review·doc·commit·ship·gate-reset·github-writing 스킬
+- [x] gate.py를 이 저장소 구조에 맞춤: venv python, 코드 폴더 TODO 검사, 바뀐 .py만 ruff·mypy
+
+## NOW
+- [ ] `agent/<요약>` 브랜치에서 첫 리뷰 → 커밋 → ship 한 바퀴 돌려 실제 동작 확인
+- [ ] `.github/workflows/harness.yml`을 첫 PR에서 확인 (기존 `ci.yml`은 그대로 둠)
+- [ ] 이 이식 PR 자체는 500줄 상한을 넘는다 (훅+테스트 약 1,600줄) → 사람이 예외로 머지하거나 나눠서 올림
+
+- [ ] 기존 백엔드 ruff 부채 일괄 정리 PR (68개 중 33개 포맷 불일치, lint 29건) — 안 하면 오래된 파일 한 줄 수정에도 파일 전체 포맷이 강제돼 500줄 상한에 걸림. 사람 승인 예외로 처리
+- [ ] `test_custom_rag_goldsets.py` 2개에 데이터 없으면 건너뛰기 + `ci.yml`을 전체 pytest로 (데이터 없는 복사본에서 137/139 통과 확인)
+
+## BLOCKER
+- (없음)
+
+## 리뷰 기록
+- 2026-11-28 1차 ❌: settings.local.json 추적 해제(필수) 반영. 권장 반영: `_last_pass`에 HEAD 포함, git quotepath 끔(한글 경로 누락), FEATURE_CLAUDE 템플릿을 루트 규칙 순서로, harness.yml 도구 버전 고정·CLAUDE.md 대소문자 무시
