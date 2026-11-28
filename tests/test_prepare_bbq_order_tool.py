@@ -70,7 +70,9 @@ class PrepareBbqOrderToolTests(unittest.TestCase):
         self.assertIn("Coke 1.25L", task)
         self.assertIn("delivery", task)
         self.assertIn("do not guess the address", task)
-        self.assertIn("Do not search for, select, configure, or add any menu item", task)
+        self.assertIn(
+            "Do not search for, select, configure, or add any menu item", task
+        )
 
         resume_task = command[command.index("--resume-task") + 1]
         self.assertIn("Continue", resume_task)

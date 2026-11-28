@@ -164,7 +164,9 @@ class CriteriaAwareRerankingTests(unittest.TestCase):
 
         ranked = rerank_menu_items("바삭한 치킨 추천해줘", items)
 
-        self.assertEqual([item["name"] for item in ranked], ["첫 번째 치킨", "두 번째 치킨"])
+        self.assertEqual(
+            [item["name"] for item in ranked], ["첫 번째 치킨", "두 번째 치킨"]
+        )
         self.assertNotIn("recommendation_reason", ranked[0])
 
 
@@ -196,7 +198,9 @@ class SearchMenuCriteriaIntegrationTests(unittest.TestCase):
                 {
                     "menu_results": {
                         "치맥하려고 하는데 이에 맞는 치킨을 추천해줘": [
-                            make_item("이전 캐시 메뉴", texture="부드러움", spiciness="순함")
+                            make_item(
+                                "이전 캐시 메뉴", texture="부드러움", spiciness="순함"
+                            )
                         ]
                     }
                 },
@@ -222,7 +226,9 @@ class SearchMenuCriteriaIntegrationTests(unittest.TestCase):
             ),
         ]
 
-        search_menu.func("치맥하려고 하는데 이에 맞는 치킨을 추천해줘", {"menu_results": {}})
+        search_menu.func(
+            "치맥하려고 하는데 이에 맞는 치킨을 추천해줘", {"menu_results": {}}
+        )
 
         invoked_query = mock_get_retriever.return_value.invoke.call_args.args[0]
         self.assertEqual(invoked_query, "바삭한 매운 치킨")
@@ -251,7 +257,9 @@ class SearchMenuCriteriaIntegrationTests(unittest.TestCase):
 
         retriever.invoke.side_effect = invoke
 
-        search_menu.func("치맥하려고 하는데 이에 맞는 치킨을 추천해줘", {"menu_results": {}})
+        search_menu.func(
+            "치맥하려고 하는데 이에 맞는 치킨을 추천해줘", {"menu_results": {}}
+        )
 
         self.assertEqual(observed_k, [12])
         self.assertEqual(retriever.search_kwargs["k"], 5)
@@ -278,7 +286,9 @@ class SearchMenuCriteriaIntegrationTests(unittest.TestCase):
             ),
         ]
 
-        payload = json.loads(search_menu.func("맥주랑 어울리는 치킨 추천해줘", {"menu_results": {}}))
+        payload = json.loads(
+            search_menu.func("맥주랑 어울리는 치킨 추천해줘", {"menu_results": {}})
+        )
 
         self.assertEqual(payload["results"][0]["name"], "바삭 매운 치킨")
         self.assertEqual(payload["results"][0]["matched_criteria"], "beer_pairing")
@@ -353,7 +363,9 @@ class SearchMenuCriteriaIntegrationTests(unittest.TestCase):
             make_doc("황금올리브치킨™", texture="바삭함", spiciness="순함"),
         ]
 
-        payload = json.loads(search_menu.func("맛있는 메뉴 추천해줘", {"menu_results": {}}))
+        payload = json.loads(
+            search_menu.func("맛있는 메뉴 추천해줘", {"menu_results": {}})
+        )
 
         self.assertEqual(
             [item["name"] for item in payload["results"]],

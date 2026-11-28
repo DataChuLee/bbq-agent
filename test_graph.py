@@ -15,7 +15,6 @@ from langchain_core.messages import HumanMessage
 
 from graph.graph import graph
 
-
 DEFAULT_ORDER_PROMPT = (
     "\ud669\uae08\uc62c\ub9ac\ube0c \uce58\ud0a8\uc5d0 "
     "\ucf5c\ub77c 1.25L \uc635\uc158\uc73c\ub85c "

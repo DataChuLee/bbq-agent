@@ -61,11 +61,13 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
             "option_details": [],
         }
 
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}), patch.dict(
-            sys.modules, {"browser_use": fake_browser_use}
-        ), patch(
-            "browser.run_browser_task.run_deterministic_order"
-        ) as mock_deterministic:
+        with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
+            patch.dict(sys.modules, {"browser_use": fake_browser_use}),
+            patch(
+                "browser.run_browser_task.run_deterministic_order"
+            ) as mock_deterministic,
+        ):
             mock_deterministic.return_value = {
                 "ok": True,
                 "result": "Cart is ready",
@@ -118,11 +120,13 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
             Tools=FakeTools,
         )
 
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}), patch.dict(
-            sys.modules, {"browser_use": fake_browser_use}
-        ), patch(
-            "browser.run_browser_task.run_deterministic_order"
-        ) as mock_deterministic:
+        with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
+            patch.dict(sys.modules, {"browser_use": fake_browser_use}),
+            patch(
+                "browser.run_browser_task.run_deterministic_order"
+            ) as mock_deterministic,
+        ):
             mock_deterministic.side_effect = DeterministicSelectionError(
                 "exact visible text was not found: Golden Olive Chicken",
                 current_url="https://www.bbq.co.kr/categories/1",
@@ -185,11 +189,13 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
             Tools=FakeTools,
         )
 
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}), patch.dict(
-            sys.modules, {"browser_use": fake_browser_use}
-        ), patch(
-            "browser.run_browser_task.run_deterministic_order"
-        ) as mock_deterministic:
+        with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
+            patch.dict(sys.modules, {"browser_use": fake_browser_use}),
+            patch(
+                "browser.run_browser_task.run_deterministic_order"
+            ) as mock_deterministic,
+        ):
             mock_deterministic.side_effect = DeterministicNavigationError(
                 "menu page navigation failed"
             )
@@ -205,7 +211,9 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(result["result"], "fallback ready")
         self.assertEqual(result["current_url"], "https://www.bbq.co.kr/order/cart")
-        self.assertEqual(created_agents[0].kwargs["browser_session"], created_sessions[0])
+        self.assertEqual(
+            created_agents[0].kwargs["browser_session"], created_sessions[0]
+        )
 
     async def test_resume_stage_navigation_fallback_skips_initial_agent(self) -> None:
         from browser import run_browser_task
@@ -246,11 +254,13 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
             Tools=FakeTools,
         )
 
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}), patch.dict(
-            sys.modules, {"browser_use": fake_browser_use}
-        ), patch(
-            "browser.run_browser_task.run_deterministic_order"
-        ) as mock_deterministic:
+        with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
+            patch.dict(sys.modules, {"browser_use": fake_browser_use}),
+            patch(
+                "browser.run_browser_task.run_deterministic_order"
+            ) as mock_deterministic,
+        ):
             mock_deterministic.side_effect = DeterministicNavigationError(
                 "menu page navigation failed",
                 fallback_stage="resume",
@@ -312,8 +322,9 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
             Tools=FakeTools,
         )
 
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}), patch.dict(
-            sys.modules, {"browser_use": fake_browser_use}
+        with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
+            patch.dict(sys.modules, {"browser_use": fake_browser_use}),
         ):
             result = await run_browser_task.run_browser_task(
                 task="open bbq",
@@ -327,7 +338,9 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(created_sessions[0].kwargs["keep_alive"], True)
         self.assertTrue(created_agents[0].kwargs["use_vision"])
 
-    async def test_run_browser_task_can_keep_headed_browser_open_and_returns_url(self) -> None:
+    async def test_run_browser_task_can_keep_headed_browser_open_and_returns_url(
+        self,
+    ) -> None:
         from browser import run_browser_task
 
         created_sessions = []
@@ -367,8 +380,9 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
             Tools=FakeTools,
         )
 
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}), patch.dict(
-            sys.modules, {"browser_use": fake_browser_use}
+        with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
+            patch.dict(sys.modules, {"browser_use": fake_browser_use}),
         ):
             result = await run_browser_task.run_browser_task(
                 task="open bbq",
@@ -419,11 +433,13 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
 
         stdout = io.StringIO()
         stderr = io.StringIO()
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}), patch.dict(
-            sys.modules, {"browser_use": fake_browser_use}
-        ), patch("builtins.input", return_value="") as mock_input, patch(
-            "sys.stdout", stdout
-        ), patch("sys.stderr", stderr):
+        with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
+            patch.dict(sys.modules, {"browser_use": fake_browser_use}),
+            patch("builtins.input", return_value="") as mock_input,
+            patch("sys.stdout", stdout),
+            patch("sys.stderr", stderr),
+        ):
             result = await run_browser_task.run_browser_task(
                 task="open bbq",
                 model="gpt-test",
@@ -493,8 +509,9 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
             Tools=FakeTools,
         )
 
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}), patch.dict(
-            sys.modules, {"browser_use": fake_browser_use}
+        with (
+            patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
+            patch.dict(sys.modules, {"browser_use": fake_browser_use}),
         ):
             result = await run_browser_task.run_browser_task(
                 task="open bbq",
@@ -505,9 +522,13 @@ class BrowserRunnerTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertTrue(result["ok"])
-        self.assertIs(created_agents[0].kwargs["tools"], created_agents[1].kwargs["tools"])
+        self.assertIs(
+            created_agents[0].kwargs["tools"], created_agents[1].kwargs["tools"]
+        )
         descriptions = [description for description, _kwargs in registered_actions]
-        self.assertIn("Click the exact BBQ menu item by full visible name", descriptions)
+        self.assertIn(
+            "Click the exact BBQ menu item by full visible name", descriptions
+        )
         self.assertIn("Click an exact BBQ option within its option group", descriptions)
         self.assertIn(
             "Click BBQ add-to-cart only after selected options are visible",

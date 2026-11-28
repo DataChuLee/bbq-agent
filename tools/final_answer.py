@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 MENU_CARD_FIELDS = (
     ("name", ""),
     ("category", ""),

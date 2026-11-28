@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from copy import deepcopy
 import re
+from copy import deepcopy
 from typing import Any
-
 
 PRICE_PATTERN = re.compile(r"(\d+)\s*만\s*원?|(\d{4,6})\s*원")
 PRICE_ABOVE_TERMS = ("이상", "초과", "넘는", "비싼")
@@ -54,8 +53,21 @@ EXCLUDED_TERM_PATTERN = re.compile(r"\S+\s*(말고|빼고|대신)")
 SPICY_AVOID_TERMS = ("못먹", "싫어", "약해", "약한")
 # 메뉴 데이터의 알레르기 표기에 쓰이는 재료명이다. "게"는 어미와 헷갈려 뺐다.
 ALLERGEN_TERMS = (
-    "우유", "땅콩", "대두", "밀", "새우", "돼지고기", "쇠고기", "닭고기",
-    "토마토", "조개류", "오징어", "계란", "알류", "고등어", "아황산류",
+    "우유",
+    "땅콩",
+    "대두",
+    "밀",
+    "새우",
+    "돼지고기",
+    "쇠고기",
+    "닭고기",
+    "토마토",
+    "조개류",
+    "오징어",
+    "계란",
+    "알류",
+    "고등어",
+    "아황산류",
 )
 ALLERGEN_PATTERN = re.compile(
     rf"({'|'.join(ALLERGEN_TERMS)})\s*(알레르기|알러지|안\s*들어간|없는|빼고|못\s*먹)"
@@ -83,7 +95,10 @@ def infer_sauce_style_filter(normalized: str) -> str | None:
 def extract_excluded_terms(query: str) -> list[str]:
     """빼달라고 한 재료나 메뉴 이름을 돌려준다. 메뉴명·설명·알레르기에 있으면 결과에서 뺀다."""
     terms = [m.group(1) for m in ALLERGEN_PATTERN.finditer(query)]
-    terms += [m.group(0).split()[0].removesuffix(m.group(1)) for m in EXCLUDED_TERM_PATTERN.finditer(query)]
+    terms += [
+        m.group(0).split()[0].removesuffix(m.group(1))
+        for m in EXCLUDED_TERM_PATTERN.finditer(query)
+    ]
     if "계란" in terms:
         terms.append("알류")
     return [term for term in dict.fromkeys(terms) if term]
@@ -134,7 +149,9 @@ def _compact_filter(parts: list[dict[str, Any]]) -> dict[str, Any]:
     return {"$and": deepcopy(parts)}
 
 
-def build_relaxed_filter_candidates(strict_filter: dict[str, Any]) -> list[dict[str, Any]]:
+def build_relaxed_filter_candidates(
+    strict_filter: dict[str, Any],
+) -> list[dict[str, Any]]:
     if not strict_filter:
         return [{}]
 

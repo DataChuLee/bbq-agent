@@ -18,7 +18,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-
 EVAL_DIR = Path(__file__).parent
 RESULTS_DIR = EVAL_DIR / "results"
 INTENTS = ("menu", "cs", "unknown")
@@ -26,9 +25,27 @@ INTENTS = ("menu", "cs", "unknown")
 
 def load_cases(split: str) -> list[dict]:
     cs_splits = ("dev", "dev2") if split == "dev" else ("test",)
-    cs = [c for c in json.loads((EVAL_DIR / "cs_golden_queries.json").read_text(encoding="utf-8")) if c["split"] in cs_splits]
-    menu = [c for c in json.loads((EVAL_DIR / "menu_golden_queries.json").read_text(encoding="utf-8")) if c["split"] == split]
-    unknown = [c for c in json.loads((EVAL_DIR / "intent_unknown_queries.json").read_text(encoding="utf-8")) if c["split"] == split]
+    cs = [
+        c
+        for c in json.loads(
+            (EVAL_DIR / "cs_golden_queries.json").read_text(encoding="utf-8")
+        )
+        if c["split"] in cs_splits
+    ]
+    menu = [
+        c
+        for c in json.loads(
+            (EVAL_DIR / "menu_golden_queries.json").read_text(encoding="utf-8")
+        )
+        if c["split"] == split
+    ]
+    unknown = [
+        c
+        for c in json.loads(
+            (EVAL_DIR / "intent_unknown_queries.json").read_text(encoding="utf-8")
+        )
+        if c["split"] == split
+    ]
     # 조각 수·순살 비율·매장 가격처럼 메뉴 질문처럼 보여도 답이 CS 데이터에만 있으면 CS가 정답이다.
     return (
         [{"id": c["id"], "query": c["query"], "expected": "cs"} for c in cs]
@@ -45,8 +62,15 @@ async def _classify_all(cases: list[dict]) -> list[dict]:
 
     async def one(case: dict) -> dict:
         async with semaphore:
-            intent, source = await classify_intent(case["query"], last_menu_query=None, llm=_classifier_llm)
-        return {**case, "predicted": intent, "source": source, "correct": intent == case["expected"]}
+            intent, source = await classify_intent(
+                case["query"], last_menu_query=None, llm=_classifier_llm
+            )
+        return {
+            **case,
+            "predicted": intent,
+            "source": source,
+            "correct": intent == case["expected"],
+        }
 
     return await asyncio.gather(*(one(c) for c in cases))
 
@@ -62,7 +86,9 @@ def main() -> None:
     load_dotenv()
     rows = asyncio.run(_classify_all(load_cases(args.split)))
     RESULTS_DIR.mkdir(exist_ok=True)
-    output_path.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    output_path.write_text(
+        json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
 
     print(f"{args.split} n={len(rows)} → {output_path}")
     print("정답\\예측  " + "  ".join(f"{i:>7}" for i in INTENTS))
@@ -70,14 +96,20 @@ def main() -> None:
         counts = Counter(r["predicted"] for r in rows if r["expected"] == expected)
         total = sum(counts.values())
         cells = "  ".join(f"{counts[i]:>7}" for i in INTENTS)
-        print(f"{expected:9} {cells}   재현율 {counts[expected] / max(total, 1):.1%} (n={total})")
+        print(
+            f"{expected:9} {cells}   재현율 {counts[expected] / max(total, 1):.1%} (n={total})"
+        )
     for source in ("rule", "llm"):
         group = [r for r in rows if r["source"] == source]
-        print(f"{source:5} 경로 {len(group)}건, 정확도 {sum(r['correct'] for r in group) / max(len(group), 1):.1%}")
+        print(
+            f"{source:5} 경로 {len(group)}건, 정확도 {sum(r['correct'] for r in group) / max(len(group), 1):.1%}"
+        )
     print("\n틀린 질문:")
     for r in rows:
         if not r["correct"]:
-            print(f"- [{r['source']}] {r['expected']} → {r['predicted']} | {r['query'][:60]}")
+            print(
+                f"- [{r['source']}] {r['expected']} → {r['predicted']} | {r['query'][:60]}"
+            )
 
 
 if __name__ == "__main__":

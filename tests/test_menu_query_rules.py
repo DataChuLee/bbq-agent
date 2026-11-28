@@ -44,7 +44,9 @@ def test_extract_rule_based_filters_reads_negated_conditions() -> None:
 def test_extract_excluded_terms_reads_allergens_and_alternatives() -> None:
     from tools.menu_query_rules import extract_excluded_terms
 
-    assert extract_excluded_terms("새우 알레르기 있는데 먹을 수 있는 사이드") == ["새우"]
+    assert extract_excluded_terms("새우 알레르기 있는데 먹을 수 있는 사이드") == [
+        "새우"
+    ]
     assert extract_excluded_terms("우유 안 들어간 치킨") == ["우유"]
     assert extract_excluded_terms("콜라 말고 다른 음료") == ["콜라"]
     assert extract_excluded_terms("계란 빼고") == ["계란", "알류"]

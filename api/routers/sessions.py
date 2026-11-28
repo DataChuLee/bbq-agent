@@ -5,7 +5,6 @@ from fastapi.responses import StreamingResponse
 
 from api.dependencies import MessageServiceDep, ResponseServiceDep, SessionServiceDep
 from api.exceptions import AppError
-from api.services.manual_checkpoint import manual_checkpoint_broker
 from api.schemas import (
     AssistantResponseOut,
     DataResponse,
@@ -15,6 +14,7 @@ from api.schemas import (
     SessionOut,
     SourceRef,
 )
+from api.services.manual_checkpoint import manual_checkpoint_broker
 from api.streaming import sse_stream
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])

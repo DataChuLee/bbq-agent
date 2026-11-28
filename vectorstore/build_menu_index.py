@@ -10,9 +10,9 @@ from pathlib import Path
 
 import chromadb
 from dotenv import load_dotenv
+from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
-from langchain_chroma import Chroma
 
 load_dotenv()
 
@@ -99,10 +99,7 @@ def _contains_any(text: str, terms: tuple[str, ...]) -> bool:
 
 
 def _item_text(item: dict) -> str:
-    return " ".join(
-        str(item.get(key, ""))
-        for key in ("구분", "메뉴명", "설명")
-    )
+    return " ".join(str(item.get(key, "")) for key in ("구분", "메뉴명", "설명"))
 
 
 def _option_text(item: dict) -> str:
@@ -118,7 +115,8 @@ def derive_product_type(item: dict) -> str:
         return "sauce"
     # 세트 이름의 음료 구성품 때문에 세트 전체가 음료로 분류되지 않게 한다.
     if category in DRINK_CATEGORIES or (
-        category not in COMBO_CHICKEN_CATEGORIES and _contains_any(name, DRINK_NAME_TERMS)
+        category not in COMBO_CHICKEN_CATEGORIES
+        and _contains_any(name, DRINK_NAME_TERMS)
     ):
         return "drink"
     if category in SIDE_CATEGORIES:
@@ -129,7 +127,12 @@ def derive_product_type(item: dict) -> str:
         return "set_menu"
     if category in BURGER_PIZZA_CATEGORIES:
         return "main_menu"
-    if category in MAIN_CHICKEN_CATEGORIES | SINGLE_CHICKEN_CATEGORIES | CHICKEN_STYLE_CATEGORIES:
+    if (
+        category
+        in MAIN_CHICKEN_CATEGORIES
+        | SINGLE_CHICKEN_CATEGORIES
+        | CHICKEN_STYLE_CATEGORIES
+    ):
         return "main_menu"
     if _contains_any(name, CHICKEN_NAME_TERMS):
         return "main_menu"
@@ -152,7 +155,9 @@ def derive_product_family(item: dict) -> str:
         return "drink"
     if product_type == "side":
         return "side"
-    if category in BURGER_PIZZA_CATEGORIES or _contains_any(name, PIZZA_NAME_TERMS + BURGER_NAME_TERMS):
+    if category in BURGER_PIZZA_CATEGORIES or _contains_any(
+        name, PIZZA_NAME_TERMS + BURGER_NAME_TERMS
+    ):
         if _contains_any(name, PIZZA_NAME_TERMS):
             return "pizza"
         if _contains_any(name, BURGER_NAME_TERMS):
@@ -244,9 +249,9 @@ def derive_search_spiciness(item: dict) -> str:
 def build_metadata(item: dict) -> dict:
     """SelfQueryRetriever 필터용 메타데이터 구성."""
     metadata = {
-        "price":    int(item.get("가격", 0)),
+        "price": int(item.get("가격", 0)),
         "category": str(item.get("구분", "")),
-        "allergy":  str(item.get("알레르기 정보", "")),
+        "allergy": str(item.get("알레르기 정보", "")),
         "texture": derive_search_texture(item),
         "spiciness": derive_search_spiciness(item),
         "primary_texture": derive_primary_texture(item),
@@ -255,10 +260,10 @@ def build_metadata(item: dict) -> dict:
         "cooking_method": derive_cooking_method(item),
         "sauce_style": derive_sauce_style(item),
         "option_tags": derive_option_tags(item),
-        "origin":   str(item.get("원산지", "")),
+        "origin": str(item.get("원산지", "")),
         "nutrition": str(item.get("영양 정보", "")),
-        "options":  str(item.get("구매 옵션", "")),
-        "name":     str(item.get("메뉴명", "")),
+        "options": str(item.get("구매 옵션", "")),
+        "name": str(item.get("메뉴명", "")),
         "imageURL": str(item.get("imageURL", "")),
     }
     metadata.update(METADATA_OVERRIDES.get(metadata["name"], {}))
@@ -284,7 +289,9 @@ def build_index() -> None:
         menu_data = json.load(f)
     print(f"      메뉴 항목 수: {len(menu_data)}")
     # 메뉴명이 바뀌면 보정값이 조용히 빠지므로 빌드를 멈춘다.
-    unknown = set(METADATA_OVERRIDES) - {str(item.get("메뉴명", "")) for item in menu_data}
+    unknown = set(METADATA_OVERRIDES) - {
+        str(item.get("메뉴명", "")) for item in menu_data
+    }
     if unknown:
         raise SystemExit(f"원천 데이터에 없는 보정 대상 메뉴: {sorted(unknown)}")
 

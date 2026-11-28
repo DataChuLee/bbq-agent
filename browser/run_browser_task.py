@@ -13,7 +13,6 @@ from browser.bbq_deterministic_order import (
     run_deterministic_order,
 )
 
-
 ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = ROOT.parent
 VENV_SCRIPTS = ROOT / ".venv" / "Scripts"

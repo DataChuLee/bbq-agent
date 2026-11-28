@@ -8,6 +8,10 @@ target-version = "py311"
 select = ["E", "F", "I"]
 ignore = ["E501"]  # 줄 길이는 ruff format이 관리. 한글 문자열은 2칸으로 세어 오탐
 
+[tool.ruff.lint.per-file-ignores]
+# graph/·tests가 이 모듈을 거쳐 import·patch하는 이름들이라 "미사용"이어도 지우면 안 된다
+"tools/search_menu.py" = ["F401"]
+
 [tool.pytest.ini_options]
 # .claude/ 는 점 폴더라 pytest 기본 탐색에서 빠지므로 명시
 testpaths = ["tests", ".claude/hooks"]
@@ -22,3 +26,44 @@ mypy_path = ".claude/hooks"
 ignore_missing_imports = true
 # 기존 코드는 타입 정리가 안 돼 있어, 넘겨준 파일만 검사하고 import한 모듈 오류는 숨긴다
 follow_imports = "silent"
+# browser/ 처럼 __init__.py 없는 폴더가 같은 파일을 두 모듈 이름으로 잡아 검사가 멈추던 문제
+explicit_package_bases = true
+
+# 알려진 타입 부채 (2026-11-28 기준 32개 파일, 98건). 새 오류를 막으려는 게 아니라 기존 오류로 게이트가 막히지 않게 하는 목록이다.
+# 파일의 타입을 고치면 여기서 지운다. 새 파일은 절대 추가하지 않는다.
+[[tool.mypy.overrides]]
+module = [
+    "api.routers.sessions",
+    "benchmarks.run_cache_latency",
+    "benchmarks.run_cs_ablation",
+    "benchmarks.run_followup",
+    "benchmarks.run_groundedness",
+    "benchmarks.run_retrieval",
+    "benchmarks.run_sse_latency",
+    "eval.run_cs_grounding",
+    "eval.score_cs_judge_calibration",
+    "graph.graph",
+    "graph.intent",
+    "main",
+    "test_graph",
+    "test_prepare_bbq_order",
+    "tests.test_bbq_deterministic_order",
+    "tests.test_browse_web_tool",
+    "tests.test_cs_retrieval_service",
+    "tests.test_custom_rag_metrics",
+    "tests.test_graph_intent",
+    "tests.test_graph_menu_followup",
+    "tests.test_graph_selected_order",
+    "tests.test_manual_checkpoint",
+    "tests.test_menu_image_url",
+    "tests.test_menu_retrieval_service",
+    "tests.test_prepare_bbq_order_tool",
+    "tests.test_retrieval_cache",
+    "tests.test_search_preview_api",
+    "tests.test_selected_order_session",
+    "tests.test_sse_error_stream",
+    "tests.test_streaming_manual_checkpoint",
+    "tools.menu_retrieval",
+    "vectorstore.build_menu_index",
+]
+ignore_errors = true

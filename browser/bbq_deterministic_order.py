@@ -4,7 +4,6 @@ import inspect
 import sys
 from typing import Any
 
-
 BBQ_URL = "https://www.bbq.co.kr"
 
 ORDER_TYPE_LABELS = {
@@ -290,7 +289,9 @@ async def _click_first_available(
     raise error_cls("no labels were provided")
 
 
-def _missing_visible_options(expected_options: list[str], visible_text: str) -> list[str]:
+def _missing_visible_options(
+    expected_options: list[str], visible_text: str
+) -> list[str]:
     normalized_visible = _normalize_visible_text(visible_text)
     return [
         option

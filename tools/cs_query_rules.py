@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 SPELL_DICT: dict[str, str] = {
     "환뷸": "환불",
     "배딜": "배달",
@@ -16,6 +15,7 @@ SPELL_DICT: dict[str, str] = {
 def keep_cs_query(query: str) -> str:
     """원문 표현을 보존해 벡터와 키워드 검색 모두에 전달한다."""
     return query
+
 
 CS_SYNONYMS: dict[str, list[str]] = {
     "환불": ["환급", "반환", "결제취소"],

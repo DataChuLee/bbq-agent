@@ -13,7 +13,6 @@ import json
 
 from tools.prepare_bbq_order import prepare_bbq_order
 
-
 DEFAULT_MENU = "\ud669\uae08\uc62c\ub9ac\ube0c"
 
 

@@ -15,7 +15,9 @@ def test_heuristic_classify_routes_cs_without_llm() -> None:
     assert heuristic_classify("배달이 너무 늦어서 환불 받고 싶어요") == "cs"
 
 
-def test_heuristic_classify_routes_menu_followup_when_previous_menu_query_exists() -> None:
+def test_heuristic_classify_routes_menu_followup_when_previous_menu_query_exists() -> (
+    None
+):
     assert (
         heuristic_classify(
             "다른 건 없어?",

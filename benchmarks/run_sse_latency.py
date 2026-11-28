@@ -18,7 +18,6 @@ from urllib.request import Request, urlopen
 
 from benchmarks.metrics import percentile
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "benchmarks" / "data" / "sse_queries.json"
 DEFAULT_OUTPUT_DIR = ROOT / "benchmarks" / "results"
@@ -131,9 +130,7 @@ def run(
             rows.append(row)
 
     successful_rows = [
-        row
-        for row in rows
-        if row["sync_error"] is None and row["stream_error"] is None
+        row for row in rows if row["sync_error"] is None and row["stream_error"] is None
     ]
     ttft_values = [
         row["stream_ttft_ms"]
@@ -238,7 +235,9 @@ def main() -> None:
     )
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / f"sse_latency_{args.queries_file.stem}.json"
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"저장 완료: {output}")
     print("SSE TTFT p50(ms):", f"{report['summary']['stream_ttft_p50_ms']:.1f}")
     print(

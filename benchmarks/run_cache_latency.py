@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import time
 from datetime import datetime, timezone
@@ -14,7 +15,6 @@ from pathlib import Path
 from typing import Any, Callable
 
 from benchmarks.metrics import percentile
-
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "benchmarks" / "data" / "latency_queries.json"
@@ -35,7 +35,9 @@ def _measure(search: Callable[[str], object], queries: list[str]) -> list[float]
     return durations
 
 
-def run(kind: str, iterations: int, clear_cache: bool, data_path: Path = DATA_PATH) -> dict[str, Any]:
+def run(
+    kind: str, iterations: int, clear_cache: bool, data_path: Path = DATA_PATH
+) -> dict[str, Any]:
     if kind == "menu":
         from tools.menu_retrieval import MenuSearchService
         from tools.retrieval_cache import build_redis_cache
@@ -44,7 +46,9 @@ def run(kind: str, iterations: int, clear_cache: bool, data_path: Path = DATA_PA
         # 서비스와 같은 캐시를 재도록 namespace를 서비스 상수에서 가져온다.
         cache = build_redis_cache(MENU_REDIS_NAMESPACE, MENU_REDIS_TTL)
         service = MenuSearchService(redis_cache=cache)
-        search = lambda query: service.search(query, use_cache=True)
+        search: Callable[[str], list[dict[str, Any]]] = functools.partial(
+            service.search, use_cache=True
+        )
     else:
         from tools.cs_retrieval import CsSearchService
         from tools.retrieval_cache import build_redis_cache
@@ -52,10 +56,12 @@ def run(kind: str, iterations: int, clear_cache: bool, data_path: Path = DATA_PA
 
         cache = build_redis_cache(CS_REDIS_NAMESPACE, CS_REDIS_TTL)
         service = CsSearchService(redis_cache=cache)
-        search = lambda query: service.search(query)
+        search = service.search
 
     if cache is None:
-        raise RuntimeError("Redis 캐시가 비활성화되어 있습니다. 환경 변수를 확인하세요.")
+        raise RuntimeError(
+            "Redis 캐시가 비활성화되어 있습니다. 환경 변수를 확인하세요."
+        )
     try:
         cache.redis.ping()
     except Exception as exc:
@@ -66,7 +72,9 @@ def run(kind: str, iterations: int, clear_cache: bool, data_path: Path = DATA_PA
 
     queries = _load_queries(kind, data_path)
     cold = _measure(search, queries)
-    warm = [duration for _ in range(iterations) for duration in _measure(search, queries)]
+    warm = [
+        duration for _ in range(iterations) for duration in _measure(search, queries)
+    ]
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "kind": kind,
@@ -92,7 +100,9 @@ def main() -> None:
     report = run(args.kind, args.iterations, args.clear_cache, args.queries_file)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / f"cache_latency_{args.kind}.json"
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"저장 완료: {output}")
     print("Cold p95(ms):", f"{report['cold_ms']['p95']:.1f}")
     print("Warm p95(ms):", f"{report['warm_ms']['p95']:.1f}")

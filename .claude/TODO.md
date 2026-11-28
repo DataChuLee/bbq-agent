@@ -10,8 +10,11 @@
 - [ ] `.github/workflows/harness.yml`을 첫 PR에서 확인 (기존 `ci.yml`은 그대로 둠)
 - [ ] 이 이식 PR 자체는 500줄 상한을 넘는다 (훅+테스트 약 1,600줄) → 사람이 예외로 머지하거나 나눠서 올림
 
-- [ ] 기존 백엔드 ruff 부채 일괄 정리 PR (68개 중 33개 포맷 불일치, lint 29건) — 안 하면 오래된 파일 한 줄 수정에도 파일 전체 포맷이 강제돼 500줄 상한에 걸림. 사람 승인 예외로 처리
+- [x] 기존 백엔드 ruff 부채 일괄 정리 PR (68개 중 33개 포맷 불일치, lint 29건) — 안 하면 오래된 파일 한 줄 수정에도 파일 전체 포맷이 강제돼 500줄 상한에 걸림. 사람 승인 예외로 처리
 - [x] `test_custom_rag_goldsets.py` 2개에 데이터 없으면 건너뛰기 + `ci.yml`을 전체 pytest로 (`docs/specs/ci-full-tests.md`)
+
+- [ ] mypy 예외 목록(`pyproject.toml`)에서 핵심 경로부터 빼기: `main`, `graph.graph`, `graph.intent`, `tools.menu_retrieval`, `api.routers.sessions` (목록에 있는 동안은 새 타입 오류도 안 잡힘)
+- [ ] 저장소 전체가 ruff 통과하므로 gate·harness.yml의 "바뀐 파일만" 검사를 저장소 전체로 넓힐지 검토
 
 ## BLOCKER
 - (없음)

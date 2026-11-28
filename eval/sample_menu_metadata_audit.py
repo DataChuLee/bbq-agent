@@ -12,7 +12,6 @@ from pathlib import Path
 
 from vectorstore.build_menu_index import DATA_PATH, build_metadata
 
-
 SAMPLE_SIZE = 50
 # 메뉴 조건 평가(ConstraintPass)가 채점에 쓰는 속성만 검수한다.
 AUDIT_FIELDS = (

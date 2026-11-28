@@ -22,3 +22,5 @@
 - [ ] CI에서 외부 API 없이 실행 가능한 벤치마크 메트릭 테스트 고정
 - [ ] LLM provider 연결 오류를 해결한 뒤 SSE 성공률과 TTFT를 재측정
 - [x] 중첩된 benchmark 실행 결과를 Git에서 제외
+- [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
+- [x] `run_cache_latency.py`의 lambda 대입을 `functools.partial`/메서드 참조로 교체

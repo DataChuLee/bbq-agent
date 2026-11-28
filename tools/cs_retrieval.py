@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+import pickle
 from collections.abc import Callable, Sequence
 from functools import lru_cache
 from pathlib import Path
-import pickle
 from typing import Any, Literal
 
 from dotenv import load_dotenv
@@ -14,7 +14,6 @@ from pydantic import create_model
 
 from tools.cs_query_rules import keep_cs_query
 from tools.retrieval_cache import RedisRetrieverCache
-
 
 load_dotenv()
 
@@ -71,20 +70,30 @@ class CsHierarchicalRetriever:
         groups: dict[str, dict[str, list[str]]] = {}
         for docstore_id in vectorstore.index_to_docstore_id.values():
             meta = vectorstore.docstore.search(docstore_id).metadata
-            subs = groups.setdefault(meta["claim_category"], {}).setdefault(f"{meta['cs_category']}({meta.get('summary', '')})", [])
+            subs = groups.setdefault(meta["claim_category"], {}).setdefault(
+                f"{meta['cs_category']}({meta.get('summary', '')})", []
+            )
             if meta.get("sub_case"):
                 subs.append(meta["sub_case"])
         self._categories = "\n".join(
-            f"- {claim}: " + "; ".join(f"{name}" + (f" / {', '.join(subs)}" if subs else "") for name, subs in members.items())
+            f"- {claim}: "
+            + "; ".join(
+                f"{name}" + (f" / {', '.join(subs)}" if subs else "")
+                for name, subs in members.items()
+            )
             for claim, members in groups.items()
         )
         # 선택지를 고정해 목록에 없는 카테고리를 지어내지 못하게 한다.
-        choice = create_model("ClaimCategory", category=(Literal[(*groups, NO_CATEGORY)], ...))
+        choice = create_model(
+            "ClaimCategory", category=(Literal[(*groups, NO_CATEGORY)], ...)
+        )
         self._llm = llm.with_structured_output(choice)
 
     def invoke(self, query: str) -> list[Any]:
         try:
-            category = self._llm.invoke(CLASSIFIER_PROMPT.format(categories=self._categories, query=query)).category
+            category = self._llm.invoke(
+                CLASSIFIER_PROMPT.format(categories=self._categories, query=query)
+            ).category
         except Exception:
             # 분류기 LLM이 실패해도 CS 검색은 멈추지 않게, 필터 없는 검색으로 넘어간다.
             category = NO_CATEGORY
@@ -106,7 +115,9 @@ def build_cs_hierarchical_retriever() -> CsHierarchicalRetriever:
         OpenAIEmbeddings(model="text-embedding-3-large"),
         allow_dangerous_deserialization=True,
     )
-    return CsHierarchicalRetriever(vectorstore, ChatOpenAI(model="gpt-4o-mini", temperature=0))
+    return CsHierarchicalRetriever(
+        vectorstore, ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    )
 
 
 class CsSearchService:
