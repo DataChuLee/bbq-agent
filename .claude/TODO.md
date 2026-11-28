@@ -16,6 +16,10 @@
 - [ ] mypy 예외 목록(`pyproject.toml`)에서 핵심 경로부터 빼기: `main`, `graph.graph`, `graph.intent`, `tools.menu_retrieval`, `api.routers.sessions` (목록에 있는 동안은 새 타입 오류도 안 잡힘)
 - [ ] 저장소 전체가 ruff 통과하므로 gate·harness.yml의 "바뀐 파일만" 검사를 저장소 전체로 넓힐지 검토
 
+- [x] 에이전트 워크플로 이식: agent-spec·agent-build·agent-fix·claude-review + `.github/scripts` + 이슈 템플릿. ci.yml·harness.yml에 workflow_call 추가, ci.yml action SHA 고정
+- [ ] Secret `CLAUDE_CODE_OAUTH_TOKEN` 등록, 라벨 `agent:spec`·`agent:build` 생성 (사람)
+- [ ] 작은 이슈 하나로 spec → build → review → fix 한 바퀴 실전 확인
+
 ## BLOCKER
 - (없음)
 
