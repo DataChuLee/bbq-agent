@@ -11,7 +11,7 @@
 - [ ] 이 이식 PR 자체는 500줄 상한을 넘는다 (훅+테스트 약 1,600줄) → 사람이 예외로 머지하거나 나눠서 올림
 
 - [ ] 기존 백엔드 ruff 부채 일괄 정리 PR (68개 중 33개 포맷 불일치, lint 29건) — 안 하면 오래된 파일 한 줄 수정에도 파일 전체 포맷이 강제돼 500줄 상한에 걸림. 사람 승인 예외로 처리
-- [ ] `test_custom_rag_goldsets.py` 2개에 데이터 없으면 건너뛰기 + `ci.yml`을 전체 pytest로 (데이터 없는 복사본에서 137/139 통과 확인)
+- [x] `test_custom_rag_goldsets.py` 2개에 데이터 없으면 건너뛰기 + `ci.yml`을 전체 pytest로 (`docs/specs/ci-full-tests.md`)
 
 ## BLOCKER
 - (없음)
