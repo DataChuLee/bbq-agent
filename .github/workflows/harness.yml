@@ -4,6 +4,12 @@ name: harness
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  # agent-build·agent-fix가 에이전트 PR을 검사할 때 (봇 토큰으로 만든 PR 이벤트는 워크플로를 트리거하지 않음)
+  workflow_call:
+    inputs:
+      pr:
+        type: number
+        required: true
 
 permissions:
   contents: read
@@ -15,18 +21,20 @@ jobs:
     timeout-minutes: 15
     env:
       MAX_CHANGED_LINES: 500
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      PR: ${{ inputs.pr || github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha || 'origin/main' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
         with:
+          ref: refs/pull/${{ env.PR }}/head
           fetch-depth: 0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
         with:
           python-version: "3.11"
       # 로컬 venv와 같은 버전 (ruff format 규칙은 버전마다 달라진다)
       - run: pip install pytest==9.0.3 ruff==0.17.6 mypy==2.4.1 pyyaml
-      - name: 하네스 훅 테스트
-        run: python -m pytest -q .claude/hooks
+      - name: 하네스 훅·워크플로 스크립트 테스트
+        run: python -m pytest -q .claude/hooks .github/scripts
       - name: ruff·mypy (바뀐 .py만)
         run: |
           git diff --name-only --diff-filter=d "$BASE_SHA"...HEAD -- '*.py' > "$RUNNER_TEMP/changed.txt"
@@ -38,7 +46,6 @@ jobs:
         # 사람용 문서(*.md)는 세지 않는다. 에이전트 동작을 바꾸는 md(.claude/ 아래, 모든 CLAUDE.md)는 센다
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
         run: |
           n=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
             | jq -s '[add[] | select((.filename | endswith(".md")) and (.filename | startswith(".claude/") or (ascii_downcase | endswith("claude.md")) | not) | not) | .additions + .deletions] | add // 0')
