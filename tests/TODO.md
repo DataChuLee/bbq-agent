@@ -19,5 +19,6 @@
 
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
 - [x] 골든셋 `_require_data()` 주석·skip 메시지를 "Data/ 대부분 제외"로 정정 (`docs/specs/goldset-data-wording.md`, #5)
+- [x] `conftest.py`로 `OPENAI_API_KEY` 없을 때 테스트용 placeholder 지정 (`docs/specs/test-openai-key-default.md`)
 
 ## 미완료
