@@ -18,8 +18,9 @@ testpaths = ["tests", ".claude/hooks", ".github/scripts"]
 pythonpath = ["."]
 markers = [
     "eval: LLM 평가 (API 비용 발생, 기본 게이트에서 제외)",
+    "browser: 실제 Chromium 검사 (requirements-qa.txt와 브라우저 필요, 기본 게이트에서 제외)",
 ]
-addopts = "-m 'not eval'"
+addopts = "-m 'not eval and not browser'"
 
 [tool.mypy]
 mypy_path = ".claude/hooks"

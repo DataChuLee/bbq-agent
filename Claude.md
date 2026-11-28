@@ -12,6 +12,7 @@
 - `tools/`: 메뉴 검색, CS 검색 등 그래프가 호출하는 도구 구현.
 - `vectorstore/`: 메뉴/CS 원천 데이터를 검색 인덱스로 빌드.
 - `test_graph.py`: 그래프 동작 확인용 스모크 테스트.
+- `qa_evidence/`: 실제 브라우저로 화면 증거(PNG·검사 결과)를 촬영하는 QA 도구 (`docs/QA_EVIDENCE.md`).
 - `frontend/src/`: Next.js App Router, API 프록시, 채팅 UI, 공용 타입.
 
 ## API 엔드포인트 (v2)
@@ -49,6 +50,7 @@
 - 프론트 의존성 설치: `cd frontend && npm install`
 - 프론트 개발 서버: `cd frontend && npm run dev`
 - 프론트 린트: `cd frontend && npm run lint`
+- 화면 증거 촬영(선택): `pip install -r requirements-qa.txt && python -m playwright install chromium` 후 `python -m qa_evidence <scenario.json>`
 
 ## 하네스
 - 작업 흐름(spec → tdd → review → commit → ship), 게이트, 금지 사항은 `.claude/CLAUDE.md`를 따른다.
