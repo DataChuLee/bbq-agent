@@ -12,6 +12,7 @@
 ## 로컬 계약
 
 - 외부 네트워크나 실제 OpenAI 호출 없이 실행 가능해야 한다.
+- `Data/` 대부분은 공개 저장소에서 제외된다 (추적 파일: `recommendation_criteria.json`. 고객 안내 원문 `BBQ_CS_customer*.csv`는 올리지 않는다). 제외된 파일을 읽는 테스트는 `_require_data()`처럼 CI에서만 건너뛰고 로컬에서는 실패하게 한다. CI는 `tests` 전체를 돌린다.
 - 오류 시 SSE는 `error` 이벤트를 내보내고 assistant 메시지를 저장하지 않는다.
 
 ## 수정 원칙

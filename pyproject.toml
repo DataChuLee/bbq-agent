@@ -1,0 +1,24 @@
+# 도구 설정만 둔다. 의존성은 requirements.txt가 기준이다.
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]  # 줄 길이는 ruff format이 관리. 한글 문자열은 2칸으로 세어 오탐
+
+[tool.pytest.ini_options]
+# .claude/ 는 점 폴더라 pytest 기본 탐색에서 빠지므로 명시
+testpaths = ["tests", ".claude/hooks"]
+pythonpath = ["."]
+markers = [
+    "eval: LLM 평가 (API 비용 발생, 기본 게이트에서 제외)",
+]
+addopts = "-m 'not eval'"
+
+[tool.mypy]
+mypy_path = ".claude/hooks"
+ignore_missing_imports = true
+# 기존 코드는 타입 정리가 안 돼 있어, 넘겨준 파일만 검사하고 import한 모듈 오류는 숨긴다
+follow_imports = "silent"
