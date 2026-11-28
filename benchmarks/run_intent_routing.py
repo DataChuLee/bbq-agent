@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "benchmarks" / "data" / "intent_cases.json"
 DEFAULT_OUTPUT_DIR = ROOT / "benchmarks" / "results"
@@ -63,10 +62,14 @@ def main() -> None:
     report = run()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / "intent_routing.json"
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"저장 완료: {output}")
     print("규칙 직접 라우팅 비율:", f"{report['summary']['direct_route_rate']:.3f}")
-    print("규칙 직접 라우팅 정확도:", f"{report['summary']['direct_route_accuracy']:.3f}")
+    print(
+        "규칙 직접 라우팅 정확도:", f"{report['summary']['direct_route_accuracy']:.3f}"
+    )
 
 
 if __name__ == "__main__":

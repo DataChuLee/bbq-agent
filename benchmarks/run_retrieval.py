@@ -16,7 +16,6 @@ from typing import Any
 from benchmarks.metrics import evaluate_menu_constraints
 from eval.custom_rag_metrics import evaluate_rankings
 
-
 ROOT = Path(__file__).resolve().parents[1]
 EVAL_DIR = ROOT / "eval"
 DATA_DIR = ROOT / "benchmarks" / "data"
@@ -93,10 +92,14 @@ def run(mode: str) -> dict[str, Any]:
     constraint_cases = _load_json(DATA_DIR / "menu_constraint_cases.json")
 
     menu_results = _menu_predictions(menu_gold, mode)
-    menu_rows, menu_summary = evaluate_rankings(menu_gold, {
-        case_id: [item.get("name", "") for item in items]
-        for case_id, items in menu_results.items()
-    }, k_values=(1, 3, 5))
+    menu_rows, menu_summary = evaluate_rankings(
+        menu_gold,
+        {
+            case_id: [item.get("name", "") for item in items]
+            for case_id, items in menu_results.items()
+        },
+        k_values=(1, 3, 5),
+    )
 
     constraint_predictions = _menu_predictions(constraint_cases, mode)
     constraint_rows, constraint_summary = evaluate_menu_constraints(
@@ -130,11 +133,16 @@ def main() -> None:
     report = run(args.mode)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / f"retrieval_{args.mode}.json"
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
     print(f"저장 완료: {output}")
     print("메뉴 Hit@3:", f"{report['menu_ranking']['summary']['hit@3']:.3f}")
-    print("메뉴 ConstraintPass@3:", f"{report['menu_constraints']['summary']['constraint_pass@k']:.3f}")
+    print(
+        "메뉴 ConstraintPass@3:",
+        f"{report['menu_constraints']['summary']['constraint_pass@k']:.3f}",
+    )
     print("CS Hit@3:", f"{report['cs_ranking']['summary']['hit@3']:.3f}")
 
 

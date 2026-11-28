@@ -30,7 +30,6 @@ from pathlib import Path
 import pandas as pd
 from dotenv import load_dotenv
 
-
 EVAL_DIR = Path(__file__).parent
 RESULTS_DIR = EVAL_DIR / "results"
 CS_DATA_PATH = EVAL_DIR.parent / "Data" / "BBQ_CS.xlsx"
@@ -92,7 +91,9 @@ COVERAGE_PROMPT = """당신은 고객센터 답변을 평가하는 평가자입�
 def _load_reference_rows() -> dict[str, str]:
     df = pd.read_excel(CS_DATA_PATH)
     return {
-        str(row["CS 구분"]): "\n".join(f"{col}: {row[col]}" for col in df.columns if pd.notna(row[col]))
+        str(row["CS 구분"]): "\n".join(
+            f"{col}: {row[col]}" for col in df.columns if pd.notna(row[col])
+        )
         for _, row in df.iterrows()
     }
 
@@ -102,7 +103,9 @@ def _load_customer_answers() -> dict[str, str]:
     texts: dict[str, list[str]] = {}
     for _, r in df.iterrows():
         label = f"({r['세부 상황']}) " if r["세부 상황"] else ""
-        texts.setdefault(str(r["CS 구분"]), []).append(f"{label}{r['고객 안내']}\n고객에게 받을 것: {r['고객에게 받을 것']}")
+        texts.setdefault(str(r["CS 구분"]), []).append(
+            f"{label}{r['고객 안내']}\n고객에게 받을 것: {r['고객에게 받을 것']}"
+        )
     # 한 구분의 세부 상황을 모두 이어 붙인다. 정답 문서와 받은 문서 재현에 쓴다.
     return {name: "\n".join(parts) for name, parts in texts.items()}
 
@@ -143,8 +146,14 @@ def _service_search_cs(retriever_loader):
 
     @tool("search_cs", description=search_cs.description)
     def swapped_search_cs(query: str, state: Annotated[dict, InjectedState]) -> str:
-        results = CsSearchService(retriever_loader=retriever_loader).search(retrieval_query(query, state))
-        payload = {"results": results} if results else {"results": [], "message": NO_MATCH_MESSAGE}
+        results = CsSearchService(retriever_loader=retriever_loader).search(
+            retrieval_query(query, state)
+        )
+        payload = (
+            {"results": results}
+            if results
+            else {"results": [], "message": NO_MATCH_MESSAGE}
+        )
         return json.dumps(payload, ensure_ascii=False)
 
     return swapped_search_cs
@@ -160,11 +169,17 @@ def _v1_retriever():
     from langchain_openai import OpenAIEmbeddings
 
     df = pd.read_excel(CS_DATA_PATH)
-    customer = pd.read_csv(V1_CUSTOMER_PATH, encoding="utf-8-sig", keep_default_na=False).set_index("CS 구분")
+    customer = pd.read_csv(
+        V1_CUSTOMER_PATH, encoding="utf-8-sig", keep_default_na=False
+    ).set_index("CS 구분")
     docs = []
     for _, row in df.iterrows():
         name = str(row["CS 구분"])
-        lines = [f"{col}: {row[col]}" for col in ("CS 구분", "주 내용", "대응 방법", "조치 사항", "참고") if pd.notna(row[col])]
+        lines = [
+            f"{col}: {row[col]}"
+            for col in ("CS 구분", "주 내용", "대응 방법", "조치 사항", "참고")
+            if pd.notna(row[col])
+        ]
         meta = {
             "cs_category": name,
             "claim_category": str(row["클레임 카테고리"]),
@@ -172,7 +187,9 @@ def _v1_retriever():
             "customer_request": customer.loc[name, "고객에게 받을 것"],
         }
         docs.append(Document(page_content="\n".join(lines), metadata=meta))
-    faiss = FAISS.from_documents(docs, OpenAIEmbeddings(model="text-embedding-3-large")).as_retriever(search_kwargs={"k": 3})
+    faiss = FAISS.from_documents(
+        docs, OpenAIEmbeddings(model="text-embedding-3-large")
+    ).as_retriever(search_kwargs={"k": 3})
     bm25 = BM25Retriever.from_documents(docs)
     bm25.k = 3
     return EnsembleRetriever(retrievers=[bm25, faiss], weights=[0.4, 0.6])
@@ -190,9 +207,15 @@ def _build_agent(system: str):
         "baseline": (BASELINE_CS_PROMPT, _raw_search_cs()),
         "grounded": (GROUNDED_CS_PROMPT, _raw_search_cs()),
         "customer": (CS_SYSTEM_PROMPT, search_cs),
-        "customer_faiss": (CS_SYSTEM_PROMPT, _service_search_cs(lambda: build_cs_retriever().retrievers[1])),
+        "customer_faiss": (
+            CS_SYSTEM_PROMPT,
+            _service_search_cs(lambda: build_cs_retriever().retrievers[1]),
+        ),
         "customer_subcase": (CS_SYSTEM_PROMPT, _service_search_cs(build_cs_retriever)),
-        "customer_hier": (CS_SYSTEM_PROMPT, _service_search_cs(build_cs_hierarchical_retriever)),
+        "customer_hier": (
+            CS_SYSTEM_PROMPT,
+            _service_search_cs(build_cs_hierarchical_retriever),
+        ),
         "customer_v1": (CS_SYSTEM_PROMPT, _service_search_cs(_v1_retriever)),
     }[system]
     return create_react_agent(
@@ -248,13 +271,21 @@ async def _answer(agent, query: str) -> tuple[str, list[str]]:
     from graph.graph import _extract_response
 
     result = await agent.ainvoke(
-        {"messages": [HumanMessage(content=query)], "menu_results": {}, "cs_results": {}, "selected_order": None}
+        {
+            "messages": [HumanMessage(content=query)],
+            "menu_results": {},
+            "cs_results": {},
+            "selected_order": None,
+        }
     )
     retrieved = []
     for message in result["messages"]:
         if isinstance(message, ToolMessage):
             try:
-                retrieved += [r["cs_category"] for r in json.loads(message.content).get("results", [])]
+                retrieved += [
+                    r["cs_category"]
+                    for r in json.loads(message.content).get("results", [])
+                ]
             except (json.JSONDecodeError, AttributeError):
                 continue
     return str(_extract_response(result["messages"]).get("message", "")), retrieved
@@ -264,7 +295,11 @@ def _judge_llm(model: str):
     from langchain_openai import ChatOpenAI
 
     # 추론 모델(gpt-5 계열)은 temperature를 바꿀 수 없다.
-    return ChatOpenAI(model=model, temperature=0) if model.startswith("gpt-4") else ChatOpenAI(model=model)
+    return (
+        ChatOpenAI(model=model, temperature=0)
+        if model.startswith("gpt-4")
+        else ChatOpenAI(model=model)
+    )
 
 
 def extract_claims(answer: str, model: str = JUDGE_MODEL) -> list[str]:
@@ -273,19 +308,30 @@ def extract_claims(answer: str, model: str = JUDGE_MODEL) -> list[str]:
     class Claims(BaseModel):
         claims: list[str]
 
-    return _judge_llm(model).with_structured_output(Claims).invoke(CLAIMS_PROMPT.format(answer=answer)).claims
+    return (
+        _judge_llm(model)
+        .with_structured_output(Claims)
+        .invoke(CLAIMS_PROMPT.format(answer=answer))
+        .claims
+    )
 
 
-def verify_claims(claims: list[str], reference: str, model: str = JUDGE_MODEL) -> list[dict]:
+def verify_claims(
+    claims: list[str], reference: str, model: str = JUDGE_MODEL
+) -> list[dict]:
     from benchmarks.run_groundedness import GroundednessAssessment
 
     if not claims:
         return []
     numbered = "\n".join(f"{i}. {claim}" for i, claim in enumerate(claims, start=1))
     judge = _judge_llm(model).with_structured_output(GroundednessAssessment)
-    verdicts = judge.invoke(VERIFY_PROMPT.format(claims=numbered, reference=reference)).verdicts
+    verdicts = judge.invoke(
+        VERIFY_PROMPT.format(claims=numbered, reference=reference)
+    ).verdicts
     if len(verdicts) != len(claims):
-        raise ValueError(f"주장 {len(claims)}개에 판정 {len(verdicts)}개가 돌아왔습니다.")
+        raise ValueError(
+            f"주장 {len(claims)}개에 판정 {len(verdicts)}개가 돌아왔습니다."
+        )
     # 채점자가 주장 문구를 바꿔 적어도 원래 주장 기준으로 저장한다.
     return [{**v.model_dump(), "claim": claim} for v, claim in zip(verdicts, claims)]
 
@@ -302,16 +348,29 @@ def _coverage(answer: str, reference: str, query: str) -> list[dict]:
         steps: list[StepCheck]
 
     judge = _judge_llm(JUDGE_MODEL).with_structured_output(CoverageAssessment)
-    assessment = judge.invoke(COVERAGE_PROMPT.format(answer=answer, reference=reference, query=query))
+    assessment = judge.invoke(
+        COVERAGE_PROMPT.format(answer=answer, reference=reference, query=query)
+    )
     return [step.model_dump() for step in assessment.steps]
 
 
 async def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--split", choices=("dev", "test", "dev2", "test2"), required=True)
+    parser.add_argument(
+        "--split", choices=("dev", "test", "dev2", "test2"), required=True
+    )
     parser.add_argument(
         "--system",
-        choices=("baseline", "grounded", "customer", "customer_faiss", "customer_classify", "customer_subcase", "customer_hier", "customer_v1"),
+        choices=(
+            "baseline",
+            "grounded",
+            "customer",
+            "customer_faiss",
+            "customer_classify",
+            "customer_subcase",
+            "customer_hier",
+            "customer_v1",
+        ),
         required=True,
     )
     # 채점 기준만 바뀌었을 때 답변은 그대로 두고 다시 채점한다.
@@ -329,7 +388,9 @@ async def main() -> None:
         answered = json.loads(output_path.read_text(encoding="utf-8"))
     else:
         agent = _build_agent(args.system)
-        cases = json.loads((EVAL_DIR / "cs_golden_queries.json").read_text(encoding="utf-8"))
+        cases = json.loads(
+            (EVAL_DIR / "cs_golden_queries.json").read_text(encoding="utf-8")
+        )
         answered = []
         for case in (c for c in cases if c["split"] == args.split):
             answer, retrieved = await _answer(agent, case["query"])
@@ -340,25 +401,41 @@ async def main() -> None:
         received_text = references
     elif args.system == "customer_v1":
         v1 = pd.read_csv(V1_CUSTOMER_PATH, encoding="utf-8-sig", keep_default_na=False)
-        received_text = {str(r["CS 구분"]): f"{r['고객 안내']}\n고객에게 받을 것: {r['고객에게 받을 것']}" for _, r in v1.iterrows()}
+        received_text = {
+            str(
+                r["CS 구분"]
+            ): f"{r['고객 안내']}\n고객에게 받을 것: {r['고객에게 받을 것']}"
+            for _, r in v1.iterrows()
+        }
     else:
         received_text = customer_answers
 
     def score(row: dict) -> dict:
-        case = {k: row[k] for k in ("id", "query", "gold_categories", "split") if k in row}
+        case = {
+            k: row[k] for k in ("id", "query", "gold_categories", "split") if k in row
+        }
         answer, retrieved = row["answer"], row["retrieved"]
         claims = extract_claims(answer)
         # 최종 답변 정확도: 정답 문서(원문 + 검수한 고객 문구) 기준. 고객 문구를 그대로 전한 답이 원문과 표현이 달라 틀리지 않게 한다.
         gold = "\n\n".join(
-            f"[{i}] {references[c]}\n고객 안내: {customer_answers[c]}" for i, c in enumerate(case["gold_categories"], start=1)
+            f"[{i}] {references[c]}\n고객 안내: {customer_answers[c]}"
+            for i, c in enumerate(case["gold_categories"], start=1)
         )
         verdicts = verify_claims(claims, gold)
         # 충실도: 챗봇이 받은 문서 기준. 검색이 틀렸는지 생성이 틀렸는지 나누는 데 쓴다.
         received = list(dict.fromkeys(retrieved))
-        received_doc = "\n\n".join(f"[{i}] {received_text[c]}" for i, c in enumerate(received, start=1))
-        faith = verify_claims(claims, received_doc) if received else [{"claim": c, "verdict": "unsupported"} for c in claims]
+        received_doc = "\n\n".join(
+            f"[{i}] {received_text[c]}" for i, c in enumerate(received, start=1)
+        )
+        faith = (
+            verify_claims(claims, received_doc)
+            if received
+            else [{"claim": c, "verdict": "unsupported"} for c in claims]
+        )
         unsupported = sum(v["verdict"] == "unsupported" for v in verdicts)
-        steps = _coverage(answer, customer_answers[case["gold_categories"][0]], case["query"])
+        steps = _coverage(
+            answer, customer_answers[case["gold_categories"][0]], case["query"]
+        )
         return {
             **case,
             "answer": answer,
@@ -382,17 +459,23 @@ async def main() -> None:
         rows = list(pool.map(score, answered))
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    output_path.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    output_path.write_text(
+        json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
 
     claims = sum(r["claim_count"] for r in rows)
     unsupported = sum(r["unsupported_count"] for r in rows)
     print(f"{args.split}/{args.system} n={len(rows)} → {output_path}")
     print(f"최종 답변 정확도: {sum(r['fully_grounded'] for r in rows)}/{len(rows)}")
     print(f"충실도: {sum(r['faithful'] for r in rows)}/{len(rows)}")
-    print(f"주장 지지율: {claims - unsupported}/{claims} = {(claims - unsupported) / max(claims, 1):.1%}")
+    print(
+        f"주장 지지율: {claims - unsupported}/{claims} = {(claims - unsupported) / max(claims, 1):.1%}"
+    )
     print(f"핵심 처리 포괄성 평균: {sum(r['coverage'] for r in rows) / len(rows):.1%}")
     print(f"검색 적중: {sum(r['retrieval_hit'] for r in rows)}/{len(rows)}")
-    print(f"내부 정보 노출 답변: {sum(bool(r['leaked_terms']) for r in rows)}/{len(rows)}")
+    print(
+        f"내부 정보 노출 답변: {sum(bool(r['leaked_terms']) for r in rows)}/{len(rows)}"
+    )
 
 
 if __name__ == "__main__":

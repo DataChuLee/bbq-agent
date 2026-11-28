@@ -9,7 +9,6 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-
 CRITERIA_PATH = Path(__file__).parent.parent / "Data" / "recommendation_criteria.json"
 DEFAULT_TOP_K = 5
 
@@ -71,7 +70,15 @@ def _canonical_product_type(item: dict[str, Any]) -> str:
     category = str(item.get("category") or "")
     if category == "세트메뉴":
         return "set_menu"
-    if category in {"후라이드", "양념", "구이", "1인분 메뉴", "반반", "시즈닝", "피자&버거"}:
+    if category in {
+        "후라이드",
+        "양념",
+        "구이",
+        "1인분 메뉴",
+        "반반",
+        "시즈닝",
+        "피자&버거",
+    }:
         return "main_menu"
     if category == "사이드메뉴":
         return "side"
@@ -155,7 +162,9 @@ def filter_items_by_recommendation_profile(
     return [item for item in items if _matches_profile_filters(item, filters)]
 
 
-def _score_item(item: dict[str, Any], criteria: dict[str, Any]) -> tuple[int, list[str]]:
+def _score_item(
+    item: dict[str, Any], criteria: dict[str, Any]
+) -> tuple[int, list[str]]:
     weights = criteria.get("weights") or {}
     preferred_weight = int(weights.get("preferred", 2))
     avoid_weight = int(weights.get("avoid", -2))
@@ -173,9 +182,9 @@ def _score_item(item: dict[str, Any], criteria: dict[str, Any]) -> tuple[int, li
         if _matches_trait(item, str(trait)):
             score += avoid_weight
 
-    if _canonical_product_family(item.get("product_family")) == "chicken" or _canonical_product_type(
-        item
-    ) in {"main_menu", "set_menu"}:
+    if _canonical_product_family(
+        item.get("product_family")
+    ) == "chicken" or _canonical_product_type(item) in {"main_menu", "set_menu"}:
         score += family_weight
 
     return score, matched_traits

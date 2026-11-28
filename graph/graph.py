@@ -10,9 +10,9 @@ Flow:
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
-import asyncio
 from typing import Annotated, List, Literal, Optional, TypedDict
 
 from dotenv import load_dotenv
@@ -39,7 +39,6 @@ from tools.final_answer import format_menu_cards
 from tools.prepare_bbq_order import prepare_bbq_order
 from tools.search_cs import search_cs
 from tools.search_menu import FOLLOWUP_TOP_K, NO_MATCH_MESSAGE, search_menu_results
-
 
 load_dotenv()
 
@@ -117,9 +116,16 @@ def _extract_response(messages: list) -> dict:
             except Exception:
                 continue
     for msg in reversed(messages):
-        if isinstance(msg, AIMessage) and msg.content and not getattr(msg, "tool_calls", None):
+        if (
+            isinstance(msg, AIMessage)
+            and msg.content
+            and not getattr(msg, "tool_calls", None)
+        ):
             return {"type": "text", "message": msg.content}
-    return {"type": "text", "message": "\uc751\ub2f5\uc744 \uc0dd\uc131\ud558\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4."}
+    return {
+        "type": "text",
+        "message": "\uc751\ub2f5\uc744 \uc0dd\uc131\ud558\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4.",
+    }
 
 
 def _latest_user_message(state: dict) -> str:
@@ -296,7 +302,9 @@ def _resolve_direct_order_from_menu_results(state: AgentState) -> dict | None:
         if len(_normalize_menu_text(str(item.get("name") or ""))) == top_length
     ]
     if len(same_length_matches) > 1:
-        return {"clarification": _clarification_for_menu_candidates(same_length_matches)}
+        return {
+            "clarification": _clarification_for_menu_candidates(same_length_matches)
+        }
 
     menu_item = matches[0]
     return {
@@ -364,7 +372,9 @@ async def intent_classifier_node(state: AgentState) -> dict:
     return {"intent": intent}
 
 
-def _extract_new_search_entry(messages: list, tool_name: str) -> tuple[str, list] | None:
+def _extract_new_search_entry(
+    messages: list, tool_name: str
+) -> tuple[str, list] | None:
     query = None
     for msg in messages:
         if isinstance(msg, AIMessage) and getattr(msg, "tool_calls", None):
@@ -426,7 +436,9 @@ async def menu_followup_node(state: AgentState) -> dict:
     query = current_message if has_new_menu_constraints(current_message) else last_query
 
     if not query:
-        message = "이전 추천 조건을 찾지 못했습니다. 원하는 메뉴 조건을 다시 알려주세요."
+        message = (
+            "이전 추천 조건을 찾지 못했습니다. 원하는 메뉴 조건을 다시 알려주세요."
+        )
         return {
             "messages": [AIMessage(content=message)],
             "response": {"type": "text", "message": message},

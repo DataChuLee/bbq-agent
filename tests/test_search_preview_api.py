@@ -9,9 +9,7 @@ class RecordingKnowledgeService:
     def __init__(self) -> None:
         self.call: tuple[str, str, int] | None = None
 
-    def search_preview(
-        self, query: str, knowledge_type: str, top_k: int
-    ) -> list[dict]:
+    def search_preview(self, query: str, knowledge_type: str, top_k: int) -> list[dict]:
         self.call = (query, knowledge_type, top_k)
         return [{"name": "황금올리브치킨", "score": None}]
 

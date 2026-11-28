@@ -47,7 +47,9 @@ def make_doc(
 class ProductFamilyMetadataTests(unittest.TestCase):
     def test_derive_product_family_maps_main_chicken_category(self):
         self.assertEqual(
-            derive_product_family({"구분": "양념", "메뉴명": "황금올리브치킨™매운양념"}),
+            derive_product_family(
+                {"구분": "양념", "메뉴명": "황금올리브치킨™매운양념"}
+            ),
             "chicken",
         )
 
@@ -73,7 +75,9 @@ class ProductFamilyMetadataTests(unittest.TestCase):
 
     def test_derive_product_type_maps_sauce_category(self):
         self.assertEqual(
-            derive_product_type({"구분": "소스&시즈닝&무", "메뉴명": "BBQ양념치킨컵소스(40g)"}),
+            derive_product_type(
+                {"구분": "소스&시즈닝&무", "메뉴명": "BBQ양념치킨컵소스(40g)"}
+            ),
             "sauce",
         )
 
@@ -84,7 +88,9 @@ class ProductFamilyMetadataTests(unittest.TestCase):
         )
 
     def test_build_metadata_includes_normalized_taxonomy_fields(self):
-        metadata = build_metadata({"구분": "후라이드", "메뉴명": "황금올리브치킨™핫크리스피"})
+        metadata = build_metadata(
+            {"구분": "후라이드", "메뉴명": "황금올리브치킨™핫크리스피"}
+        )
 
         self.assertEqual(metadata["product_type"], "main_menu")
         self.assertEqual(metadata["product_family"], "chicken")
@@ -136,15 +142,22 @@ class ProductFamilyMetadataTests(unittest.TestCase):
 
     def test_build_metadata_fixes_audited_misclassifications(self):
         side_set = build_metadata(
-            {"구분": "세트메뉴", "메뉴명": "BBQ 떡볶이+뿜치킹 BBQ볼+롱김말이(1개)+레몬보이 245ml"}
+            {
+                "구분": "세트메뉴",
+                "메뉴명": "BBQ 떡볶이+뿜치킹 BBQ볼+롱김말이(1개)+레몬보이 245ml",
+            }
         )
         seasoned = build_metadata(
             {"구분": "신메뉴", "메뉴명": "뿜치킹 감자튀김", "texture": "바삭함"}
         )
-        black_pepper = build_metadata({"구분": "시즈닝", "메뉴명": "황금올리브치킨™블랙페퍼"})
+        black_pepper = build_metadata(
+            {"구분": "시즈닝", "메뉴명": "황금올리브치킨™블랙페퍼"}
+        )
         pizza = build_metadata({"구분": "피자&버거", "메뉴명": "고구마퐁듀피자"})
         sweet_potato = build_metadata({"구분": "사이드메뉴", "메뉴명": "BBQ 맛탕"})
-        overridden = build_metadata({"구분": "양념", "메뉴명": "빠리치킨", "spiciness": "순함"})
+        overridden = build_metadata(
+            {"구분": "양념", "메뉴명": "빠리치킨", "spiciness": "순함"}
+        )
 
         self.assertEqual(side_set["product_family"], "side")
         self.assertEqual(seasoned["sauce_style"], "none")
@@ -208,7 +221,9 @@ class SearchMenuTaxonomyFilterTests(unittest.TestCase):
             make_doc("황금올리브치킨™핫크리스피", "후라이드", "chicken"),
         ]
 
-        payload = json.loads(search_menu.func("매운 치킨 추천해줘", {"menu_results": {}}))
+        payload = json.loads(
+            search_menu.func("매운 치킨 추천해줘", {"menu_results": {}})
+        )
 
         self.assertEqual(
             [item["name"] for item in payload["results"]], ["황금올리브치킨™핫크리스피"]
@@ -228,7 +243,9 @@ class SearchMenuTaxonomyFilterTests(unittest.TestCase):
             make_doc("황금올리브치킨™핫크리스피", "후라이드", "chicken"),
         ]
 
-        payload = json.loads(search_menu.func("치킨버거 추천해줘", {"menu_results": {}}))
+        payload = json.loads(
+            search_menu.func("치킨버거 추천해줘", {"menu_results": {}})
+        )
 
         self.assertEqual(
             [item["name"] for item in payload["results"]],
@@ -245,7 +262,9 @@ class SearchMenuTaxonomyFilterTests(unittest.TestCase):
         del doc.metadata["product_family"]
         mock_get_retriever.return_value.invoke.return_value = [doc]
 
-        payload = json.loads(search_menu.func("매운 치킨 추천해줘", {"menu_results": {}}))
+        payload = json.loads(
+            search_menu.func("매운 치킨 추천해줘", {"menu_results": {}})
+        )
 
         self.assertEqual(payload["results"][0]["product_family"], "unknown")
 
@@ -309,7 +328,9 @@ class SearchMenuRetrievalRoutingTests(unittest.TestCase):
         ]
         mock_get_retriever.return_value = retriever
 
-        payload = json.loads(search_menu.func("매운 치킨 추천해줘", {"menu_results": {}}))
+        payload = json.loads(
+            search_menu.func("매운 치킨 추천해줘", {"menu_results": {}})
+        )
 
         retriever.vectorstore.similarity_search.assert_called_once_with(
             "매운 치킨 추천해줘",

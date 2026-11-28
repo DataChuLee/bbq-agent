@@ -169,9 +169,10 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
             "cs_results": {},
         }
 
-        with patch("graph.graph.prepare_bbq_order.func") as mock_prepare, patch(
-            "graph.graph._order_agent"
-        ) as mock_order_agent:
+        with (
+            patch("graph.graph.prepare_bbq_order.func") as mock_prepare,
+            patch("graph.graph._order_agent") as mock_order_agent,
+        ):
             mock_prepare.return_value = json.dumps(
                 {"ok": True, "result": "핫크리스피 주문 준비를 이어갑니다."},
                 ensure_ascii=False,
@@ -215,9 +216,10 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
             "cs_results": {},
         }
 
-        with patch("graph.graph.prepare_bbq_order.func") as mock_prepare, patch(
-            "graph.graph._order_agent"
-        ) as mock_order_agent:
+        with (
+            patch("graph.graph.prepare_bbq_order.func") as mock_prepare,
+            patch("graph.graph._order_agent") as mock_order_agent,
+        ):
             mock_order_agent.ainvoke = AsyncMock()
 
             result = await order_browser_agent_node(state)
@@ -239,9 +241,10 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
             "cs_results": {},
         }
 
-        with patch("graph.graph.prepare_bbq_order.func") as mock_prepare, patch(
-            "graph.graph._order_agent"
-        ) as mock_order_agent:
+        with (
+            patch("graph.graph.prepare_bbq_order.func") as mock_prepare,
+            patch("graph.graph._order_agent") as mock_order_agent,
+        ):
             mock_order_agent.ainvoke = AsyncMock()
 
             result = await order_browser_agent_node(state)

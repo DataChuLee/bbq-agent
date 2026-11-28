@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any, Generic, Literal, TypeVar
+
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 # ── 공통 리터럴 타입 ──────────────────────────────────────────────────────────

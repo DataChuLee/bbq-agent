@@ -3,7 +3,9 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 
 
-def claim_support_summary(verdicts: Iterable[Mapping[str, object]]) -> dict[str, float | int]:
+def claim_support_summary(
+    verdicts: Iterable[Mapping[str, object]],
+) -> dict[str, float | int]:
     """근거로 지지되는 사실 주장 비율을 집계한다."""
     items = list(verdicts)
     supported = sum(item.get("verdict") == "supported" for item in items)

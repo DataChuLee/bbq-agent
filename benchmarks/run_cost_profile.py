@@ -16,7 +16,6 @@ os.environ["LANGSMITH_TRACING"] = "false"
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import HumanMessage
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA_PATH = ROOT / "benchmarks" / "data" / "cost_profile_queries.json"
 DEFAULT_OUTPUT_DIR = ROOT / "benchmarks" / "results"
@@ -55,7 +54,9 @@ def _usage_from_response(response: Any) -> dict[str, int] | None:
 
     for generation_group in getattr(response, "generations", []):
         for generation in generation_group:
-            usage = getattr(getattr(generation, "message", None), "usage_metadata", None)
+            usage = getattr(
+                getattr(generation, "message", None), "usage_metadata", None
+            )
             if usage:
                 return {
                     "input_tokens": int(usage.get("input_tokens") or 0),
@@ -146,7 +147,9 @@ def main() -> None:
     report = asyncio.run(run(cases))
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / "cost_profile.json"
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"저장 완료: {output}")
     print("LLM call count:", report["summary"]["llm_call_count"])
     print("Estimated cost (USD):", f"{report['summary']['estimated_cost_usd']:.8f}")

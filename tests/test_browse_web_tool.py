@@ -1,4 +1,5 @@
 import unittest
+
 from langchain_core.messages import HumanMessage
 
 
@@ -30,7 +31,9 @@ class BrowserGraphRoutingTests(unittest.TestCase):
             "order_browser_agent",
         )
 
-    def test_selected_order_routes_to_order_browser_agent_after_menu_agent(self) -> None:
+    def test_selected_order_routes_to_order_browser_agent_after_menu_agent(
+        self,
+    ) -> None:
         from graph.graph import route_after_menu
 
         self.assertEqual(
@@ -53,7 +56,10 @@ class BrowserGraphRoutingTests(unittest.TestCase):
 
         self.assertEqual(
             route_after_menu(
-                {"intent": "menu", "messages": [HumanMessage(content="매운 치킨 추천해줘")]}
+                {
+                    "intent": "menu",
+                    "messages": [HumanMessage(content="매운 치킨 추천해줘")],
+                }
             ),
             "end",
         )

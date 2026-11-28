@@ -1,8 +1,9 @@
 import unittest
 from unittest.mock import MagicMock, mock_open, patch
 
-from graph.graph import menu_agent_node
 from langchain_core.messages import HumanMessage
+
+from graph.graph import menu_agent_node
 from tools.final_answer import format_menu_cards
 from tools.search_menu import search_menu
 from vectorstore import build_menu_index
@@ -36,7 +37,10 @@ class MenuImageURLTests(unittest.TestCase):
 
     @patch("tools.search_menu.build_criteria_retrieval_query", side_effect=lambda q: q)
     @patch("tools.search_menu.detect_recommendation_criteria", return_value=None)
-    @patch("tools.search_menu.rerank_menu_items", side_effect=lambda _query, results: results)
+    @patch(
+        "tools.search_menu.rerank_menu_items",
+        side_effect=lambda _query, results: results,
+    )
     @patch("tools.search_menu._get_retriever")
     def test_search_menu_includes_image_url(
         self,

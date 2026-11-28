@@ -13,7 +13,6 @@ from typing import Any
 from benchmarks.metrics import percentile
 from benchmarks.run_sse_latency import _measure_stream
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA_PATH = ROOT / "benchmarks" / "data" / "sse_menu_queries.json"
 DEFAULT_OUTPUT_DIR = ROOT / "benchmarks" / "results"
@@ -41,14 +40,18 @@ def _measure_one(base_url: str, case: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _summary(rows: list[dict[str, Any]], batch_elapsed_ms: float) -> dict[str, float | int]:
+def _summary(
+    rows: list[dict[str, Any]], batch_elapsed_ms: float
+) -> dict[str, float | int]:
     successful = [row for row in rows if row["error"] is None]
     first_content = [
         row["first_content_ms"]
         for row in successful
         if row["first_content_ms"] is not None
     ]
-    complete = [row["complete_ms"] for row in successful if row["complete_ms"] is not None]
+    complete = [
+        row["complete_ms"] for row in successful if row["complete_ms"] is not None
+    ]
     return {
         "request_count": len(rows),
         "success_count": len(successful),
@@ -76,10 +79,7 @@ def run(
 
     profiles: list[dict[str, Any]] = []
     for concurrency in concurrency_levels:
-        requests = [
-            cases[index % len(cases)]
-            for index in range(concurrency * rounds)
-        ]
+        requests = [cases[index % len(cases)] for index in range(concurrency * rounds)]
         started = time.perf_counter()
         with ThreadPoolExecutor(max_workers=concurrency) as executor:
             futures = [
@@ -119,7 +119,9 @@ def main() -> None:
     report = run(args.base_url.rstrip("/"), cases, args.concurrency, args.rounds)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / "sse_load.json"
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"저장 완료: {output}")
     for profile in report["profiles"]:
         summary = profile["summary"]

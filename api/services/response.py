@@ -77,7 +77,9 @@ class ResponseService:
         session.lc_messages = list(result["messages"])
         session.menu_results = result.get("menu_results") or session.menu_results
         session.cs_results = result.get("cs_results") or session.cs_results
-        session.last_menu_query = result.get("last_menu_query") or session.last_menu_query
+        session.last_menu_query = (
+            result.get("last_menu_query") or session.last_menu_query
+        )
         session.last_cs_query = result.get("last_cs_query") or session.last_cs_query
         session.shown_menu_names = (
             result.get("shown_menu_names") or session.shown_menu_names

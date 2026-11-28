@@ -22,7 +22,9 @@ def _compact_filter(parts: list[dict[str, Any]]) -> dict[str, Any]:
     return {"$and": deepcopy(parts)}
 
 
-def build_relaxed_filter_candidates(strict_filter: dict[str, Any]) -> list[dict[str, Any]]:
+def build_relaxed_filter_candidates(
+    strict_filter: dict[str, Any],
+) -> list[dict[str, Any]]:
     """결과가 없을 때 순차적으로 시도할 Chroma 필터 후보를 만든다."""
     if not strict_filter:
         return [{}]

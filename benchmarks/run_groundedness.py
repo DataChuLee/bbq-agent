@@ -16,7 +16,6 @@ from pydantic import BaseModel, Field
 
 from benchmarks.groundedness_metrics import claim_support_summary
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA_PATH = ROOT / "benchmarks" / "data" / "groundedness_cases.json"
 DEFAULT_OUTPUT_DIR = ROOT / "benchmarks" / "results"
@@ -50,7 +49,9 @@ def _create_session(base_url: str) -> str:
         return str(json.loads(response.read().decode("utf-8"))["data"]["id"])
 
 
-def _generate_response(base_url: str, query: str) -> tuple[str, list[dict[str, Any]], str]:
+def _generate_response(
+    base_url: str, query: str
+) -> tuple[str, list[dict[str, Any]], str]:
     session_id = _create_session(base_url)
     payload = _post_json(
         f"{base_url}/sessions/{session_id}/responses",
@@ -58,7 +59,11 @@ def _generate_response(base_url: str, query: str) -> tuple[str, list[dict[str, A
     )["data"]
     message = payload["message"]
     answer = str(message.get("content") or "")
-    return answer, list(payload.get("sources") or []), str(payload.get("intent") or "unknown")
+    return (
+        answer,
+        list(payload.get("sources") or []),
+        str(payload.get("intent") or "unknown"),
+    )
 
 
 def _judge(answer: str, sources: list[dict[str, Any]]) -> GroundednessAssessment:
@@ -84,7 +89,7 @@ def _judge(answer: str, sources: list[dict[str, Any]]) -> GroundednessAssessment
 {answer}
 
 [검색 근거]
-{context or '(검색 근거 없음)'}
+{context or "(검색 근거 없음)"}
 """
     return judge.invoke(prompt)
 
@@ -112,11 +117,7 @@ def run(base_url: str, cases: list[dict[str, Any]]) -> dict[str, Any]:
             rows.append({"id": case["id"], "query": case["query"], "error": str(exc)})
 
     successful_rows = [row for row in rows if "error" not in row]
-    all_verdicts = [
-        verdict
-        for row in successful_rows
-        for verdict in row["verdicts"]
-    ]
+    all_verdicts = [verdict for row in successful_rows for verdict in row["verdicts"]]
     aggregate = claim_support_summary(all_verdicts)
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -146,7 +147,9 @@ def main() -> None:
     report = run(args.base_url.rstrip("/"), cases)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / "groundedness.json"
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"저장 완료: {output}")
     print("Claim support rate:", f"{report['summary']['claim_support_rate']:.1%}")
 

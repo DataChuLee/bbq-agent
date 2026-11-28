@@ -35,7 +35,9 @@ async def sse_stream(
         yield f"data: {json.dumps({'event': 'error', 'message': str(exc)}, ensure_ascii=False)}\n\n"
         return
 
-    assistant_msg = message_svc.store_assistant_response(session, final_response, final_intent)
+    assistant_msg = message_svc.store_assistant_response(
+        session, final_response, final_intent
+    )
 
     yield f"data: {json.dumps({'event': 'message', 'message': assistant_msg, 'sources': final_sources}, ensure_ascii=False, default=str)}\n\n"
     yield f"data: {json.dumps({'event': 'done'}, ensure_ascii=False)}\n\n"

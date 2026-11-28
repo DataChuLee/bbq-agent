@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-
 Intent = Literal["menu", "menu_followup", "cs", "unknown"]
 
 ORDER_MARKERS = (
@@ -18,14 +17,30 @@ ORDER_MARKERS = (
 FOLLOWUP_MARKERS = ("다른", "또", "더", "없어", "추가")
 
 # 단순 "다른 거 없어?"가 아닌, 새로운 메뉴 조건을 명시한 팔로업을 구별하기 위한 키워드
-_REFINE_KEYWORDS = frozenset((
-    "바삭", "부드러", "쫄깃", "촉촉",          # 식감
-    "안매운", "맵지않", "순한", "덜맵",          # 맵기
-    "순살", "반마리",                            # 부위·사이즈
-    "저렴", "싼", "얼마", "가격",               # 가격
-    "사이드", "세트", "음료", "버거", "피자",   # 카테고리
-    "알레르기",                                  # 알레르기
-))
+_REFINE_KEYWORDS = frozenset(
+    (
+        "바삭",
+        "부드러",
+        "쫄깃",
+        "촉촉",  # 식감
+        "안매운",
+        "맵지않",
+        "순한",
+        "덜맵",  # 맵기
+        "순살",
+        "반마리",  # 부위·사이즈
+        "저렴",
+        "싼",
+        "얼마",
+        "가격",  # 가격
+        "사이드",
+        "세트",
+        "음료",
+        "버거",
+        "피자",  # 카테고리
+        "알레르기",  # 알레르기
+    )
+)
 MENU_KEYWORDS = (
     "메뉴",
     "치킨",
@@ -108,7 +123,11 @@ def heuristic_classify(
     menu_hits = sum(1 for keyword in MENU_KEYWORDS if keyword in normalized)
     if cs_hits > menu_hits and cs_hits >= 2:
         return "cs"
-    if menu_hits > cs_hits and menu_hits >= 2 and any(m in normalized for m in MENU_REQUEST_MARKERS):
+    if (
+        menu_hits > cs_hits
+        and menu_hits >= 2
+        and any(m in normalized for m in MENU_REQUEST_MARKERS)
+    ):
         return "menu"
     return None
 
@@ -133,7 +152,9 @@ User message: {message}
 Intent:"""
 
 
-async def classify_intent(message: str, *, last_menu_query: object, llm: Any) -> tuple[Intent, str]:
+async def classify_intent(
+    message: str, *, last_menu_query: object, llm: Any
+) -> tuple[Intent, str]:
     """규칙이 확실할 때만 바로 정하고 나머지는 LLM에 맡긴다. 두 번째 값은 판정 경로(rule/llm)다."""
     intent = heuristic_classify(message, last_menu_query=last_menu_query)
     if intent:

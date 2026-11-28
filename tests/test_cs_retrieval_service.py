@@ -92,7 +92,11 @@ def test_cs_search_service_uses_redis_cache_before_retrieval() -> None:
         [
             FakeDoc(
                 page_content="원문",
-                metadata={"customer_answer": "retrieved", "cs_category": "검색", "claim_category": ""},
+                metadata={
+                    "customer_answer": "retrieved",
+                    "cs_category": "검색",
+                    "claim_category": "",
+                },
             )
         ]
     )
@@ -100,7 +104,11 @@ def test_cs_search_service_uses_redis_cache_before_retrieval() -> None:
         docs=[
             FakeDoc(
                 page_content="원문",
-                metadata={"customer_answer": "cached", "cs_category": "캐시", "claim_category": ""},
+                metadata={
+                    "customer_answer": "cached",
+                    "cs_category": "캐시",
+                    "claim_category": "",
+                },
             )
         ]
     )
@@ -121,7 +129,11 @@ def test_cs_search_service_stores_retrieved_docs_in_redis_cache() -> None:
         [
             FakeDoc(
                 page_content="원문",
-                metadata={"customer_answer": "retrieved", "cs_category": "검색", "claim_category": ""},
+                metadata={
+                    "customer_answer": "retrieved",
+                    "cs_category": "검색",
+                    "claim_category": "",
+                },
             )
         ]
     )
@@ -187,31 +199,64 @@ class FakeCsVectorStore:
         self.docstore = FakeDocstore(docs)
         self.index_to_docstore_id = {i: str(i) for i in range(len(docs))}
 
-    def similarity_search(self, query: str, k: int, filter: dict | None = None, fetch_k: int | None = None):
-        matches = [d for d in self.docs if not filter or all(d.metadata.get(key) == v for key, v in filter.items())]
+    def similarity_search(
+        self, query: str, k: int, filter: dict | None = None, fetch_k: int | None = None
+    ):
+        matches = [
+            d
+            for d in self.docs
+            if not filter or all(d.metadata.get(key) == v for key, v in filter.items())
+        ]
         return matches[:k]
 
 
 def cs_doc(name: str, claim: str, sub_case: str = "") -> FakeDoc:
-    return FakeDoc(page_content=name, metadata={"cs_category": name, "claim_category": claim, "summary": "", "sub_case": sub_case})
+    return FakeDoc(
+        page_content=name,
+        metadata={
+            "cs_category": name,
+            "claim_category": claim,
+            "summary": "",
+            "sub_case": sub_case,
+        },
+    )
 
 
-def test_hierarchical_retriever_searches_inside_the_chosen_category_with_fallback() -> None:
-    docs = [cs_doc("주문 거부", "주문 거부"), cs_doc("핑킹 현상", "제품 퀄리티"), cs_doc("방혈 피고임", "제품 퀄리티")]
+def test_hierarchical_retriever_searches_inside_the_chosen_category_with_fallback() -> (
+    None
+):
+    docs = [
+        cs_doc("주문 거부", "주문 거부"),
+        cs_doc("핑킹 현상", "제품 퀄리티"),
+        cs_doc("방혈 피고임", "제품 퀄리티"),
+    ]
     llm = FakeClassifierLlm("제품 퀄리티")
 
-    result = CsHierarchicalRetriever(FakeCsVectorStore(docs), llm, k=3).invoke("뼈 근처 살이 붉어요")
+    result = CsHierarchicalRetriever(FakeCsVectorStore(docs), llm, k=3).invoke(
+        "뼈 근처 살이 붉어요"
+    )
 
     # 카테고리 안 후보가 먼저 오고, 분류가 틀렸을 때를 위해 필터 밖 1위가 마지막에 남는다.
-    assert [d.metadata["cs_category"] for d in result] == ["핑킹 현상", "방혈 피고임", "주문 거부"]
+    assert [d.metadata["cs_category"] for d in result] == [
+        "핑킹 현상",
+        "방혈 피고임",
+        "주문 거부",
+    ]
     assert "- 제품 퀄리티: 핑킹 현상(); 방혈 피고임()" in llm.prompts[0]
 
 
-def test_hierarchical_retriever_lists_sub_cases_and_falls_back_for_no_category() -> None:
-    docs = [cs_doc("전산오류", "전산오류", "결제 오류"), cs_doc("전산오류", "전산오류", "기프티콘 취소 오류")]
+def test_hierarchical_retriever_lists_sub_cases_and_falls_back_for_no_category() -> (
+    None
+):
+    docs = [
+        cs_doc("전산오류", "전산오류", "결제 오류"),
+        cs_doc("전산오류", "전산오류", "기프티콘 취소 오류"),
+    ]
     llm = FakeClassifierLlm(NO_CATEGORY)
 
-    result = CsHierarchicalRetriever(FakeCsVectorStore(docs), llm, k=3).invoke("오늘 날씨 어때요")
+    result = CsHierarchicalRetriever(FakeCsVectorStore(docs), llm, k=3).invoke(
+        "오늘 날씨 어때요"
+    )
 
     assert result == docs
     assert "- 전산오류: 전산오류() / 결제 오류, 기프티콘 취소 오류" in llm.prompts[0]
@@ -222,10 +267,18 @@ def test_retrieval_query_keeps_the_customer_message() -> None:
 
     from tools.search_cs import retrieval_query
 
-    state = {"messages": [HumanMessage(content="기프티콘 내밀었더니 못 받는대요"), AIMessage(content="")]}
+    state = {
+        "messages": [
+            HumanMessage(content="기프티콘 내밀었더니 못 받는대요"),
+            AIMessage(content=""),
+        ]
+    }
 
     # 에이전트가 줄인 검색어에 "거부" 단서가 없어도 고객 원문이 함께 들어가야 한다.
-    assert retrieval_query("기프티콘 사용 관련", state) == "기프티콘 내밀었더니 못 받는대요\n기프티콘 사용 관련"
+    assert (
+        retrieval_query("기프티콘 사용 관련", state)
+        == "기프티콘 내밀었더니 못 받는대요\n기프티콘 사용 관련"
+    )
     assert retrieval_query("질문", {"messages": []}) == "질문"
 
 
@@ -253,6 +306,8 @@ def test_hierarchical_retriever_falls_back_when_classifier_fails() -> None:
 
     docs = [cs_doc("배달 지연", "기타 불만"), cs_doc("주문 거부", "주문 거부")]
 
-    result = CsHierarchicalRetriever(FakeCsVectorStore(docs), BrokenLlm(NO_CATEGORY), k=3).invoke("배달이 안 와요")
+    result = CsHierarchicalRetriever(
+        FakeCsVectorStore(docs), BrokenLlm(NO_CATEGORY), k=3
+    ).invoke("배달이 안 와요")
 
     assert result == docs

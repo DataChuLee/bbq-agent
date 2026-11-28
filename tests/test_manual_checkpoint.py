@@ -14,7 +14,9 @@ class ManualCheckpointBrokerTests(unittest.TestCase):
 
         event = listener.get_nowait()
         self.assertEqual(event["event"], "manual_checkpoint")
-        self.assertEqual(event["checkpoint"]["message"], "Complete login in the browser.")
+        self.assertEqual(
+            event["checkpoint"]["message"], "Complete login in the browser."
+        )
         self.assertEqual(event["checkpoint"]["run_id"], checkpoint.run_id)
 
         resumed = []
@@ -117,9 +119,7 @@ class FakeCheckpointPopen:
         self.kwargs = kwargs
         self.returncode = None
         self.stdin = FakeStream()
-        self.stdout = FakeStream(
-            [json.dumps({"ok": True, "result": "Cart is ready"})]
-        )
+        self.stdout = FakeStream([json.dumps({"ok": True, "result": "Cart is ready"})])
         self.stderr = FakeStream(
             [
                 "Complete login in the browser.\n",

@@ -15,13 +15,12 @@ from tools.menu_retrieval import (
     infer_requested_family,
     requires_self_query,
 )
-from tools.retrieval_cache import build_redis_cache
 from tools.recommendation_criteria import (
     build_criteria_retrieval_query,
     detect_recommendation_criteria,
     rerank_menu_items,
 )
-
+from tools.retrieval_cache import build_redis_cache
 
 _get_retriever = build_self_query_retriever
 MENU_REDIS_NAMESPACE = "menu_lcel"
@@ -56,6 +55,8 @@ def search_menu(query: str, state: Annotated[dict, InjectedState]) -> str:
     results = search_menu_results(query, state)
 
     if not results:
-        return json.dumps({"results": [], "message": NO_MATCH_MESSAGE}, ensure_ascii=False)
+        return json.dumps(
+            {"results": [], "message": NO_MATCH_MESSAGE}, ensure_ascii=False
+        )
 
     return json.dumps({"results": results}, ensure_ascii=False)

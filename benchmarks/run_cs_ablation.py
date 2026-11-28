@@ -14,7 +14,6 @@ from langchain.retrievers import EnsembleRetriever
 from benchmarks.metrics import percentile
 from eval.custom_rag_metrics import evaluate_rankings
 
-
 ROOT = Path(__file__).resolve().parents[1]
 GOLD_PATH = ROOT / "eval" / "cs_retrieval_gold.json"
 DEFAULT_OUTPUT_DIR = ROOT / "benchmarks" / "results"
@@ -97,10 +96,16 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output_label = "-".join(args.variants) if args.variants else "all"
     output = args.output_dir / f"cs_ablation_{output_label}.json"
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"저장 완료: {output}")
     for name, result in report["approaches"].items():
-        print(name, f"Hit@3={result['summary']['hit@3']:.3f}", f"MRR={result['summary']['mrr']:.3f}")
+        print(
+            name,
+            f"Hit@3={result['summary']['hit@3']:.3f}",
+            f"MRR={result['summary']['mrr']:.3f}",
+        )
 
 
 if __name__ == "__main__":

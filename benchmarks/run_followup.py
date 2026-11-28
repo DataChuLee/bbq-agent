@@ -17,7 +17,6 @@ from langchain_core.messages import HumanMessage
 
 from benchmarks.metrics import duplicate_card_rate
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "benchmarks" / "data" / "followup_cases.json"
 DEFAULT_OUTPUT_DIR = ROOT / "benchmarks" / "results"
@@ -51,7 +50,9 @@ async def run_case(case: dict[str, Any]) -> dict[str, Any]:
     }
     result = await menu_followup_node(state)
     response = result.get("response") or {}
-    returned_items = response.get("items", []) if response.get("type") == "menu_cards" else []
+    returned_items = (
+        response.get("items", []) if response.get("type") == "menu_cards" else []
+    )
 
     return {
         "id": case["id"],
@@ -59,7 +60,9 @@ async def run_case(case: dict[str, Any]) -> dict[str, Any]:
         "followup_query": case["followup_query"],
         "shown_names": shown_names,
         "candidate_duplicate_rate": duplicate_card_rate(shown_names, candidates),
-        "state_filtered_duplicate_rate": duplicate_card_rate(shown_names, returned_items),
+        "state_filtered_duplicate_rate": duplicate_card_rate(
+            shown_names, returned_items
+        ),
         "returned_names": [str(item.get("name") or "") for item in returned_items],
         "response_type": response.get("type", "text"),
     }
@@ -96,7 +99,9 @@ def main() -> None:
     report = asyncio.run(run())
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / "followup.json"
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"저장 완료: {output}")
     print(
         "후속 추천 중복률:",

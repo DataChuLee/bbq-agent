@@ -12,7 +12,6 @@ from langgraph.prebuilt import InjectedState
 
 from api.services.manual_checkpoint import manual_checkpoint_broker
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BROWSER_DIR = PROJECT_ROOT / "browser"
 BROWSER_PYTHON = BROWSER_DIR / ".venv" / "Scripts" / "python.exe"

@@ -22,7 +22,9 @@ async def list_documents(
     knowledge_type: str | None = None,
 ) -> DataResponse[list[dict]]:
     if knowledge_type and knowledge_type not in ("menu", "cs"):
-        raise AppError("INVALID_KNOWLEDGE_TYPE", "knowledge_type must be 'menu' or 'cs'")
+        raise AppError(
+            "INVALID_KNOWLEDGE_TYPE", "knowledge_type must be 'menu' or 'cs'"
+        )
     return DataResponse(data=knowledge_svc.list_documents(knowledge_type))
 
 

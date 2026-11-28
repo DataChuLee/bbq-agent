@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Sequence
 from functools import lru_cache
 from pathlib import Path
-import re
 from typing import Any
 
 from dotenv import load_dotenv
@@ -13,8 +13,8 @@ from langchain.chains.query_constructor.base import (
     get_query_constructor_prompt,
 )
 from langchain.retrievers.self_query.base import SelfQueryRetriever
-from langchain_community.query_constructors.chroma import ChromaTranslator
 from langchain_chroma import Chroma
+from langchain_community.query_constructors.chroma import ChromaTranslator
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
 from tools.menu_query_rules import (
@@ -22,14 +22,13 @@ from tools.menu_query_rules import (
     extract_excluded_terms,
     extract_rule_based_filters,
 )
-from tools.retrieval_cache import RedisRetrieverCache
 from tools.recommendation_criteria import (
     build_criteria_retrieval_query,
     detect_recommendation_criteria,
     filter_items_by_recommendation_profile,
     rerank_menu_items,
 )
-
+from tools.retrieval_cache import RedisRetrieverCache
 
 load_dotenv()
 
@@ -291,7 +290,15 @@ def _infer_product_type_from_metadata(meta: dict, raw_family: str) -> str:
         return "main_menu"
     if family in {"side", "sauce", "drink"}:
         return family
-    if category in {"후라이드", "양념", "구이", "1인분 메뉴", "반반", "시즈닝", "피자&버거"}:
+    if category in {
+        "후라이드",
+        "양념",
+        "구이",
+        "1인분 메뉴",
+        "반반",
+        "시즈닝",
+        "피자&버거",
+    }:
         return "main_menu"
     if category == "사이드메뉴":
         return "side"
@@ -435,7 +442,9 @@ class MenuSearchService:
 
         if not results and criteria:
             # Self-Query LLM이 아무것도 안 걸리는 필터를 만들 때가 있어, LLM 없이 다시 찾는다.
-            docs = self._similarity_search(build_criteria_retrieval_query(query), fetch_k)
+            docs = self._similarity_search(
+                build_criteria_retrieval_query(query), fetch_k
+            )
             results = _apply_post_retrieval_filters(
                 query,
                 self._documents_to_menu_items(docs),
@@ -460,7 +469,8 @@ class MenuSearchService:
             item
             for item in results
             if not any(
-                term in f"{item.get('name', '')} {item.get('description', '')} {item.get('allergy', '')}"
+                term
+                in f"{item.get('name', '')} {item.get('description', '')} {item.get('allergy', '')}"
                 for term in excluded
             )
         ]
@@ -526,7 +536,9 @@ class MenuSearchService:
             meta = doc.metadata
             raw_product_family = meta.get("product_family", "unknown") or "unknown"
             product_family = _canonical_product_family(raw_product_family)
-            product_type = _infer_product_type_from_metadata(meta, str(raw_product_family))
+            product_type = _infer_product_type_from_metadata(
+                meta, str(raw_product_family)
+            )
             results.append(
                 {
                     "name": meta.get("name", ""),

@@ -50,13 +50,19 @@ class MenuFollowupIntentTests(unittest.IsolatedAsyncioTestCase):
 
 
 class MenuFollowupNodeTests(unittest.IsolatedAsyncioTestCase):
-    async def test_followup_node_excludes_already_shown_items_and_returns_cards(self) -> None:
+    async def test_followup_node_excludes_already_shown_items_and_returns_cards(
+        self,
+    ) -> None:
         from graph import graph as graph_module
 
         search_results = [
             {"name": "뿜치킹", "category": "신메뉴", "price": 24000},
             {"name": "스모크치킨", "category": "구이", "price": 22000},
-            {"name": "황금올리브치킨™핫크리스피", "category": "후라이드", "price": 24000},
+            {
+                "name": "황금올리브치킨™핫크리스피",
+                "category": "후라이드",
+                "price": 24000,
+            },
             {"name": "자메이카 통다리구이", "category": "구이", "price": 21500},
         ]
         state = {
@@ -83,7 +89,12 @@ class MenuFollowupNodeTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             result["shown_menu_names"],
-            ["뿜치킹", "스모크치킨", "황금올리브치킨™핫크리스피", "자메이카 통다리구이"],
+            [
+                "뿜치킹",
+                "스모크치킨",
+                "황금올리브치킨™핫크리스피",
+                "자메이카 통다리구이",
+            ],
         )
 
     async def test_followup_node_returns_text_when_no_new_items_exist(self) -> None:
