@@ -9,11 +9,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _require_data(path: Path) -> Path:
-    # 공개 저장소라 Data/는 올리지 않는다. CI에서만 건너뛰고, 로컬에서 없으면 실수이므로 실패시킨다
+    # 공개 저장소라 Data/ 대부분은 올리지 않는다(추적 파일은 recommendation_criteria.json뿐). CI에서만 건너뛰고, 로컬에서 없으면 실수이므로 실패시킨다
     if path.exists():
         return path
     if os.environ.get("CI", "").lower() in ("1", "true"):
-        pytest.skip(f"CI에는 {path.name}이(가) 없음 (Data/는 저장소에서 제외)")
+        pytest.skip(
+            f"CI에는 {path.name}이(가) 없음 (Data/ 대부분은 공개 저장소에서 제외)"
+        )
     pytest.fail(f"{path} 가 없습니다. 로컬에는 Data/가 있어야 합니다")
 
 

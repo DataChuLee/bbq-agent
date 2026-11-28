@@ -18,5 +18,6 @@
 - [x] 골든셋 테스트가 CI에서는 Data/ 없으면 건너뛰고 로컬에서는 실패하도록 (`docs/specs/ci-full-tests.md`)
 
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
+- [x] 골든셋 `_require_data()` 주석·skip 메시지를 "Data/ 대부분 제외"로 정정 (`docs/specs/goldset-data-wording.md`, #5)
 
 ## 미완료
