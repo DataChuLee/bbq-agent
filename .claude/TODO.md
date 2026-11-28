@@ -18,7 +18,9 @@
 
 - [x] 에이전트 워크플로 이식: agent-spec·agent-build·agent-fix·claude-review + `.github/scripts` + 이슈 템플릿. ci.yml·harness.yml에 workflow_call 추가, ci.yml action SHA 고정
 - [ ] Secret `CLAUDE_CODE_OAUTH_TOKEN` 등록, 라벨 `agent:spec`·`agent:build` 생성 (사람)
-- [ ] 작은 이슈 하나로 spec → build → review → fix 한 바퀴 실전 확인
+- [x] 작은 이슈 하나로 spec → build → review 실전 확인 (#5 → PR #6). 발견: 저장소 설정 "Actions의 PR 생성 허용"이 꺼져 있었음(켬), 샌드박스에서 OPENAI_API_KEY가 지워져 테스트 23건 실패(tests/conftest.py로 해결)
+- [ ] `agent-fix` 실전 확인: PR에 소유자 `@claude ...` 댓글 → 수정 push (사용자가 다음에 해보기로 함)
+- [ ] CI 안 Stop 게이트 한계: 에이전트가 커밋한 뒤 끝내면 바뀐 파일이 없어 게이트가 테스트를 안 돈다. 지금은 PR의 ci.yml이 실질 검증. commit 전 테스트를 강제할지 검토
 
 ## BLOCKER
 - (없음)

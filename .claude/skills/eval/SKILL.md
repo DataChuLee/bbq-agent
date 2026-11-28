@@ -17,6 +17,7 @@ argument-hint: "[기능명]"
    - 필요할 때만 LLM 채점(LLM-as-judge), 채점 기준을 프롬프트에 명시
    - 전체 점수를 출력하고 합격선 미만이면 실패
 4. 실행: `python -m pytest -m eval -q` (API 키 `OPENAI_API_KEY`는 사용자가 환경변수로 등록. 없으면 건너뛰고 알린다)
+   - `tests/conftest.py`가 키가 없을 때 `"test-placeholder"`를 넣는다. 건너뛰기 판단은 이 값도 '키 없음'으로 본다. 실제 키는 `.env`가 아니라 셸 환경변수로 넣어야 한다 (`.env`는 placeholder를 덮지 않는다)
 5. 결과(점수, 실패 문항)를 `<폴더>/TODO.md` 리뷰 기록에 남긴다. 변경 전후 점수를 비교한다
 
 ## 주의
