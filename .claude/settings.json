@@ -1,4 +1,8 @@
 {
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": false,
+    "fullstack-dev-skills@fullstack-dev-skills": false
+  },
   "permissions": {
     "deny": [
       "Read(**/.env)",
