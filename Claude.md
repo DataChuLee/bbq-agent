@@ -53,7 +53,7 @@
 - 화면 증거 촬영(선택): `pip install -r requirements-qa.txt && python -m playwright install chromium` 후 `python -m qa_evidence <scenario.json>`
 
 ## 하네스
-- 작업 흐름(spec → tdd → review → commit → ship), 게이트, 금지 사항은 `.claude/CLAUDE.md`를 따른다.
+- 작업 흐름(spec → tdd → review → commit → agent-ship), 게이트, 금지 사항은 `.claude/CLAUDE.md`를 따른다.
 - 테스트·린트 도구 설정은 `pyproject.toml`에 있다. 의존성 기준은 `requirements.txt`다.
 
 ## 공통 작업 원칙
