@@ -5,6 +5,7 @@
 - [x] 바탕화면 하네스 이식: guard·gate 훅, builder·reviewer, spec·tdd·eval·review·doc·commit·ship·gate-reset·github-writing 스킬
 - [x] gate.py를 이 저장소 구조에 맞춤: venv python, 코드 폴더 TODO 검사, 바뀐 .py만 ruff·mypy
 - [x] 흐름 충돌·컨텍스트 낭비 줄이려 이 프로젝트에서 superpowers·fullstack-dev-skills 끔 (`settings.json` enabledPlugins). ponytail은 써보고 결정
+- [x] `ship` 스킬을 `agent-ship`으로 이름 변경 — Claude Code 기본 `/ship`과 이름이 겹쳐 로드되지 않았음 (agent-build.yml·관련 스킬·문서 참조도 갱신)
 
 ## NOW
 - [ ] `agent/<요약>` 브랜치에서 첫 리뷰 → 커밋 → ship 한 바퀴 돌려 실제 동작 확인

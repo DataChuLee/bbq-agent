@@ -1,6 +1,6 @@
 ---
 name: commit
-description: "검사를 통과한 변경을 로컬에 커밋한다. 커밋 전 reviewer 리뷰가 필수(훅이 강제). push는 하지 않는다 (push와 PR은 ship 스킬 담당)."
+description: "검사를 통과한 변경을 로컬에 커밋한다. 커밋 전 reviewer 리뷰가 필수(훅이 강제). push는 하지 않는다 (push와 PR은 agent-ship 스킬 담당)."
 when_to_use: "'커밋해줘', '저장해줘', '변경사항 커밋', 작업 단위가 끝나 기록할 때. 예: '여기까지 커밋해줘'"
 argument-hint: "[커밋 메시지]"
 ---
@@ -21,5 +21,5 @@ argument-hint: "[커밋 메시지]"
 루트 `CLAUDE.md` 커밋 규칙: 변경 영역을 앞에 — 예: `graph: route unknown intents to fallback`
 
 ## 하지 않는 것
-- `git push` — push와 draft PR은 `ship` 스킬이 담당
+- `git push` — push와 draft PR은 `agent-ship` 스킬이 담당
 - `--no-verify` — 훅이 차단함
