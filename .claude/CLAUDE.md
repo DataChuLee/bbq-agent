@@ -2,7 +2,7 @@
 AI-Native 개발 하네스 (원본: 바탕화면 `claude code setting`). 프로젝트 규칙은 루트 `CLAUDE.md`, 폴더별 규칙은 각 폴더 `CLAUDE.md`.
 
 ## 작업 흐름 — 프로젝트 스킬을 우선 사용 (전역 superpowers 등보다 먼저)
-의도(자연어·이슈) → `spec`(사람 승인) → `tdd` (+LLM 기능은 `eval`) → `review` → `commit` → `ship`(draft PR)
+의도(자연어·이슈) → `spec`(사람 승인) → `tdd` (+LLM 기능은 `eval`) → `review` → `commit` → `agent-ship`(draft PR)
 - 사람 승인 지점: SPEC 승인, PR 머지, 게이트 에스컬레이션(`/gate-reset`)
 - 문서: SPEC은 `docs/specs/<기능>.md`, 지도·작업은 코드 폴더(`api/`·`graph/`·`tools/` 등)의 `CLAUDE.md`·`TODO.md` (템플릿 `.claude/templates/`)
 - 이슈·PR 글은 `github-writing` 기준을 따른다
