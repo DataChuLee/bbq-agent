@@ -1,7 +1,10 @@
+import os
+import secrets
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, Header, Request
 
+from api.exceptions import AppError
 from api.services.knowledge import KnowledgeService
 from api.services.message import MessageService
 from api.services.response import ResponseService
@@ -22,6 +25,17 @@ def _response_svc(request: Request) -> ResponseService:
 
 def _knowledge_svc(request: Request) -> KnowledgeService:
     return request.app.state.knowledge_svc
+
+
+def require_admin_token(
+    x_admin_token: Annotated[str, Header()] = "",
+) -> None:
+    # 토큰을 설정하지 않은 배포에서 관리 API가 열리지 않도록, 값이 없으면 항상 거절한다.
+    expected = os.getenv("ADMIN_API_TOKEN", "").strip()
+    if not expected or not secrets.compare_digest(
+        x_admin_token.encode(), expected.encode()
+    ):
+        raise AppError("ADMIN_TOKEN_REQUIRED", "Admin token is missing or invalid", 403)
 
 
 SessionServiceDep = Annotated[SessionService, Depends(_session_svc)]

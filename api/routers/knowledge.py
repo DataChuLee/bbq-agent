@@ -1,12 +1,16 @@
 import asyncio
 
-from fastapi import APIRouter, BackgroundTasks, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 
-from api.dependencies import KnowledgeServiceDep
+from api.dependencies import KnowledgeServiceDep, require_admin_token
 from api.exceptions import AppError
 from api.schemas import DataResponse, SearchPreviewOut, SearchPreviewRequest
 
-router = APIRouter(prefix="/knowledge", tags=["knowledge"])
+router = APIRouter(
+    prefix="/knowledge",
+    tags=["knowledge"],
+    dependencies=[Depends(require_admin_token)],
+)
 
 
 @router.get("/status")

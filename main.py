@@ -9,7 +9,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
 
 from api.exceptions import AppError, app_error_handler, validation_error_handler
 from api.routers import knowledge as knowledge_router
@@ -33,13 +32,6 @@ app = FastAPI(
     title="BBQ Menu & CS Agent",
     version="2.0.0",
     lifespan=lifespan,
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
 )
 
 app.add_exception_handler(AppError, app_error_handler)

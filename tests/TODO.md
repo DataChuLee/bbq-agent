@@ -18,6 +18,7 @@
 - [x] 골든셋 테스트가 CI에서는 Data/ 없으면 건너뛰고 로컬에서는 실패하도록 (`docs/specs/ci-full-tests.md`)
 
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
+- [x] 주문 자동화 기본 꺼짐, 관리 API 토큰, CORS 제거 회귀 테스트 추가 (`test_deploy_hardening.py`)
 - [x] 골든셋 `_require_data()` 주석·skip 메시지를 "Data/ 대부분 제외"로 정정 (`docs/specs/goldset-data-wording.md`, #5)
 - [x] `conftest.py`로 `OPENAI_API_KEY` 없을 때 테스트용 placeholder 지정 (`docs/specs/test-openai-key-default.md`)
 - [x] `qa_evidence` 테스트 이식 (단위 2개 파일 기본 실행, 브라우저 2개 파일은 `browser` 마커로 기본 제외)

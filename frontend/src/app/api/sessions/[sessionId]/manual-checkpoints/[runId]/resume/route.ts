@@ -17,7 +17,7 @@ export async function POST(
 
   try {
     const res = await fetch(
-      `${BACKEND_URL}/sessions/${sessionId}/manual-checkpoints/${runId}/resume`,
+      `${BACKEND_URL}/sessions/${encodeURIComponent(sessionId)}/manual-checkpoints/${encodeURIComponent(runId)}/resume`,
       { method: "POST" }
     );
 

@@ -9,5 +9,14 @@
 - [x] 사용하지 않는 `KnowledgeStatusOut`, `ErrorDetail`, `ErrorResponse` 스키마 제거
 
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
+- [x] `/knowledge/*`에 `X-Admin-Token` 검사 추가 (`ADMIN_API_TOKEN` 미설정 시 항상 403), CORS `*` 미들웨어 제거 (`docs/specs/deploy-hardening.md`)
+
+## 리뷰 기록
+- 2026-11-29 deploy-hardening 리뷰 ✅ 승인 (🔴 없음)
+  - 🟡 `docs/API.md`에 관리자 토큰·403 미반영 → 반영함
+  - 🟡 rebuild 경로 403 회귀 테스트 없음 → 추가함
+  - 💡 공백만 있는 `ADMIN_API_TOKEN`이 통과 → `.strip()` 적용
+  - 💡 프록시에서 `.`/`..` 세션 ID 형식 검사 (토큰이 있어 실제 위험 없음, 보류)
+  - 💡 백엔드 포트는 내부 네트워크에만 둘 것 (배포 문서에 남길 것)
 
 ## 미완료

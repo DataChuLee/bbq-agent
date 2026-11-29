@@ -1,4 +1,5 @@
 import json
+import os
 import unittest
 from unittest.mock import AsyncMock, patch
 
@@ -6,6 +7,12 @@ from langchain_core.messages import HumanMessage
 
 
 class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        # 주문 자동화는 기본으로 꺼져 있으므로 켠 상태의 동작을 검증한다.
+        env = patch.dict(os.environ, {"BBQ_ORDER_ENABLED": "true"})
+        env.start()
+        self.addCleanup(env.stop)
+
     async def test_order_browser_node_returns_order_status_payload(self) -> None:
         from graph.graph import order_browser_agent_node
 

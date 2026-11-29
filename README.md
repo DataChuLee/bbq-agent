@@ -175,6 +175,18 @@ OPENAI_API_KEY=your_openai_api_key
 BACKEND_URL=http://localhost:8000
 ```
 
+관리 API(`/knowledge/*`)는 `X-Admin-Token` 헤더가 아래 값과 같을 때만 열립니다. 값을 설정하지 않으면 항상 403입니다.
+
+```env
+ADMIN_API_TOKEN=충분히_긴_임의_문자열
+```
+
+브라우저 주문 준비 자동화는 서버에서 브라우저를 띄우므로 기본으로 꺼져 있습니다. 로컬에서 쓸 때만 켭니다.
+
+```env
+BBQ_ORDER_ENABLED=true
+```
+
 ## 테스트
 
 ```bash
