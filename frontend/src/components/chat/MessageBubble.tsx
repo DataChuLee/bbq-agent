@@ -1,6 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ClarificationMessage, TextMessage } from "@/types/chat";
+import { AssistantAvatar } from "./AssistantAvatar";
 import { SourceList } from "./SourceList";
 
 interface MessageBubbleProps {
@@ -14,8 +15,8 @@ export function MessageBubble({ message }: MessageBubbleProps) {
   if (isUser) {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[82%] rounded-[1.4rem] rounded-tr-sm bg-[var(--accent)] px-4 py-3 text-white shadow-[0_8px_24px_rgba(232,25,44,0.24)] sm:px-5">
-          <p className="text-sm leading-7">{message.content}</p>
+        <div className="max-w-[82%] rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-white">
+          <p className="whitespace-pre-wrap text-[15px] leading-7">{message.content}</p>
         </div>
       </div>
     );
@@ -23,49 +24,34 @@ export function MessageBubble({ message }: MessageBubbleProps) {
 
   return (
     <div className="flex items-start gap-3">
-      <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-sm font-black text-white shadow-[0_4px_12px_rgba(232,25,44,0.24)]">
-        B
-      </div>
+      <AssistantAvatar />
       <div className="max-w-[82%] min-w-0">
         {isClarification && (
-          <div className="mb-2 flex items-center gap-2">
-            <span
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-red-100 text-[11px] font-bold text-[var(--accent)]"
-              aria-hidden="true"
-            >
-              ?
-            </span>
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-              추가 정보가 필요합니다
-            </span>
-          </div>
+          <p className="mb-1.5 text-[13px] font-bold text-accent">조금만 더 알려주세요</p>
         )}
         <div
-          className={`rounded-[1.4rem] rounded-tl-sm border px-4 py-3 shadow-[0_4px_16px_rgba(0,0,0,0.06)] sm:px-5 ${
-            isClarification
-              ? "border-red-100 bg-red-50 text-gray-800"
-              : "border-gray-200 bg-white text-gray-700"
+          className={`rounded-2xl rounded-tl-md px-4 py-3 text-foreground ${
+            isClarification ? "border border-accent/30 bg-white" : "bg-surface"
           }`}
-          style={!isClarification ? { borderLeftColor: "var(--accent)", borderLeftWidth: "3px" } : undefined}
         >
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
               p: ({ children }) => (
-                <p className="mb-2 text-sm leading-7 last:mb-0">
+                <p className="mb-2 text-[15px] leading-7 last:mb-0">
                   {children}
                 </p>
               ),
               strong: ({ children }) => (
-                <strong className="font-bold text-gray-900">{children}</strong>
+                <strong className="font-bold">{children}</strong>
               ),
               ol: ({ children }) => (
-                <ol className="mb-2 list-decimal space-y-1 pl-5 text-sm leading-7 last:mb-0">
+                <ol className="mb-2 list-decimal space-y-1 pl-5 text-[15px] leading-7 last:mb-0">
                   {children}
                 </ol>
               ),
               ul: ({ children }) => (
-                <ul className="mb-2 list-disc space-y-1 pl-5 text-sm leading-7 last:mb-0">
+                <ul className="mb-2 list-disc space-y-1 pl-5 text-[15px] leading-7 last:mb-0">
                   {children}
                 </ul>
               ),

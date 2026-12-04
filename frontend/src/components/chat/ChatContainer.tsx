@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ManualCheckpoint, Message, SelectedOrder } from "@/types/chat";
-import { createSession, resumeManualCheckpoint, streamMessage } from "@/lib/api";
+import {
+  createSession,
+  resumeManualCheckpoint,
+  streamMessage,
+} from "@/lib/api";
 import { MessageList } from "./MessageList";
 import { InputBar } from "./InputBar";
 
@@ -16,7 +20,8 @@ export function ChatContainer() {
   const [isLoading, setIsLoading] = useState(false);
   const [streamingContent, setStreamingContent] = useState<string | null>(null);
   const [currentIntent, setCurrentIntent] = useState<string | null>(null);
-  const [manualCheckpoint, setManualCheckpoint] = useState<ManualCheckpoint | null>(null);
+  const [manualCheckpoint, setManualCheckpoint] =
+    useState<ManualCheckpoint | null>(null);
   const [isResumingCheckpoint, setIsResumingCheckpoint] = useState(false);
   const [sessionError, setSessionError] = useState(false);
   const sessionIdRef = useRef<string | null>(null);
@@ -41,7 +46,10 @@ export function ChatContainer() {
       .catch(() => setSessionError(true));
   }
 
-  async function handleSend(query: string, selectedOrder: SelectedOrder | null = null) {
+  async function handleSend(
+    query: string,
+    selectedOrder: SelectedOrder | null = null,
+  ) {
     if (!sessionIdRef.current) return;
 
     const userMessage: Message = {
@@ -90,7 +98,8 @@ export function ChatContainer() {
             id: generateId(),
             role: "assistant",
             type: "text",
-            content: "죄송합니다. 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+            content:
+              "죄송합니다. 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
             timestamp: new Date(),
           },
         ]);
@@ -103,11 +112,15 @@ export function ChatContainer() {
   }
 
   async function handleResumeCheckpoint() {
-    if (!sessionIdRef.current || !manualCheckpoint || isResumingCheckpoint) return;
+    if (!sessionIdRef.current || !manualCheckpoint || isResumingCheckpoint)
+      return;
 
     setIsResumingCheckpoint(true);
     try {
-      await resumeManualCheckpoint(sessionIdRef.current, manualCheckpoint.runId);
+      await resumeManualCheckpoint(
+        sessionIdRef.current,
+        manualCheckpoint.runId,
+      );
       setManualCheckpoint(null);
       setStreamingContent("");
     } catch (err) {
@@ -119,7 +132,8 @@ export function ChatContainer() {
           id: generateId(),
           role: "assistant",
           type: "text",
-          content: "브라우저 작업을 다시 시작하지 못했습니다. 잠시 후 다시 눌러주세요.",
+          content:
+            "브라우저 작업을 다시 시작하지 못했습니다. 잠시 후 다시 눌러주세요.",
           timestamp: new Date(),
         },
       ]);
@@ -127,59 +141,69 @@ export function ChatContainer() {
   }
 
   async function handleOrderSelected(selectedOrder: SelectedOrder) {
-    const orderTypeText = selectedOrder.orderType === "delivery" ? "배달" : "포장";
+    const orderTypeText =
+      selectedOrder.orderType === "delivery" ? "배달" : "포장";
     const optionText =
-      selectedOrder.options.length > 0 ? ` 옵션: ${selectedOrder.options.join(", ")}` : "";
+      selectedOrder.options.length > 0
+        ? ` 옵션: ${selectedOrder.options.join(", ")}`
+        : "";
 
     await handleSend(
       `${selectedOrder.menuName}${optionText} ${orderTypeText} 주문 준비해줘.`,
-      selectedOrder
+      selectedOrder,
     );
   }
 
+  const header = (
+    <header className="shrink-0 border-b-4 border-accent bg-foreground px-4 sm:px-6">
+      <div className="mx-auto flex h-14 w-full max-w-4xl items-center gap-3">
+        <Image
+          src="/bbq-mascot.png"
+          alt=""
+          width={32}
+          height={32}
+          className="rounded-md bg-accent"
+        />
+        <h1 className="font-display text-xl leading-none text-white">
+          BBQ
+        </h1>
+      </div>
+    </header>
+  );
+
   if (sessionError) {
     return (
-      <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-center rounded-[2rem] border border-gray-200 bg-white shadow-[var(--shadow)]">
-        <div className="flex flex-col items-center gap-4 px-8 text-center">
-          <p className="text-sm font-medium text-gray-600">
-            서버에 연결할 수 없습니다. 백엔드가 실행 중인지 확인해 주세요.
-          </p>
-          <button
-            onClick={handleRetry}
-            className="rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-bold text-white shadow-[0_10px_24px_rgba(232,25,44,0.28)] hover:-translate-y-0.5 transition"
-          >
-            다시 연결
-          </button>
+      <div className="flex h-dvh flex-col">
+        {header}
+        <div className="flex flex-1 px-4 sm:px-6">
+          <div className="mx-auto flex w-full max-w-4xl flex-col items-start justify-center gap-4">
+            <p className="text-base font-bold text-foreground">
+              서버에 연결하지 못했어요.
+            </p>
+            <p className="text-sm text-muted">
+              백엔드가 실행 중인지 확인한 뒤 다시 연결해 주세요.
+            </p>
+            <button
+              onClick={handleRetry}
+              className="h-11 rounded-lg bg-accent px-5 text-sm font-bold text-white transition-colors hover:bg-accent-deep"
+            >
+              다시 연결
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-6xl flex-col overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-[var(--shadow)]">
-      <header className="shrink-0 border-b border-[var(--line)] bg-[#1a1a1a] px-5 py-4 sm:px-7">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--accent)]">
-              <Image src="/bbq-mascot.png" alt="BBQ 마스코트" width={44} height={44} className="object-cover" />
-            </div>
-            <div>
-              <h1 className="font-display text-2xl text-white leading-none">
-                bb·q
-                <span className="ml-2 text-[var(--accent)]">AI</span>
-              </h1>
-            </div>
-          </div>
-
-        </div>
-
-      </header>
-
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#f8f8f8] px-2 pb-2 sm:px-3 sm:pb-3">
+    <div className="flex h-dvh flex-col">
+      {header}
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <MessageList
           messages={messages}
           isLoading={isLoading}
           onOrderSelected={handleOrderSelected}
+          onSend={handleSend}
           manualCheckpoint={manualCheckpoint}
           isResumingCheckpoint={isResumingCheckpoint}
           onResumeCheckpoint={handleResumeCheckpoint}
