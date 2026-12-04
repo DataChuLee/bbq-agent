@@ -15,7 +15,7 @@ const notoSansKR = Noto_Sans_KR({
 });
 
 export const metadata: Metadata = {
-  title: "BBQ 치킨 주문",
+  title: "BBQ 메뉴 고르기",
   description: "먹고 싶은 걸 말하면 메뉴를 골라 드려요",
 };
 
