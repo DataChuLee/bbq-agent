@@ -165,7 +165,7 @@ export function ChatContainer() {
           className="rounded-md bg-accent"
         />
         <h1 className="font-display text-xl leading-none text-white">
-          bb·q AI
+          bbq
         </h1>
       </div>
     </header>

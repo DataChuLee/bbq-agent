@@ -15,8 +15,8 @@ const notoSansKR = Noto_Sans_KR({
 });
 
 export const metadata: Metadata = {
-  title: "BBQ 어시스턴트",
-  description: "BBQ 메뉴 추천 & CS 어시스턴트",
+  title: "BBQ 치킨 주문",
+  description: "먹고 싶은 걸 말하면 메뉴를 골라 드려요",
 };
 
 export default function RootLayout({

@@ -62,11 +62,11 @@ export function MessageList({
               className="rounded-2xl bg-accent"
             />
             <h2 className="font-display text-3xl leading-tight text-foreground sm:text-4xl">
-              무엇을 드시고 싶으세요?
+              오늘 뭐 시킬까요?
             </h2>
           </div>
           <p className="text-base text-muted">
-            메뉴 추천, 주문 준비, 배달·취소 문의를 도와드려요.
+            먹고 싶은 걸 그대로 말해 주세요.
           </p>
           <div className="flex flex-wrap gap-2">
             {SUGGESTIONS.map((suggestion) => (

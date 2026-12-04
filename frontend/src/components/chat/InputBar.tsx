@@ -49,9 +49,10 @@ export function InputBar({ onSend, isLoading }: InputBarProps) {
               onKeyDown={handleKeyDown}
               onInput={handleInput}
               rows={1}
-              placeholder="메뉴나 문의 내용을 입력하세요"
+              placeholder="예) 안 매운 순살 있어?"
               disabled={isLoading}
               aria-label="메시지 입력"
+              aria-describedby="input-notice"
               className="block w-full resize-none overflow-hidden rounded-xl border border-line bg-white px-4 py-2.5 text-base leading-7 text-foreground placeholder:text-muted focus:border-foreground focus:outline-none disabled:opacity-60"
               style={{ minHeight: "48px", maxHeight: "160px" }}
             />
@@ -64,6 +65,9 @@ export function InputBar({ onSend, isLoading }: InputBarProps) {
             전송
           </button>
         </div>
+        <p id="input-notice" className="mt-2 text-[13px] text-muted">
+          BBQ 공식 서비스가 아니에요. 결제는 BBQ 공식 사이트에서 해 주세요.
+        </p>
       </div>
     </div>
   );
