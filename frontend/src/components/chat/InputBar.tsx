@@ -38,9 +38,9 @@ export function InputBar({ onSend, isLoading }: InputBarProps) {
   const canSend = value.trim().length > 0 && !isLoading;
 
   return (
-    <div className="shrink-0 px-2 pb-2 sm:px-4 sm:pb-4">
-      <div className="mx-auto max-w-4xl rounded-2xl border border-gray-200 bg-white p-3 shadow-[0_4px_20px_rgba(0,0,0,0.08)]">
-        <div className="flex items-center gap-3">
+    <div className="shrink-0 border-t border-line bg-white px-4 py-3 sm:px-6">
+      <div className="mx-auto max-w-4xl">
+        <div className="flex items-end gap-2">
           <div className="relative flex-1">
             <textarea
               ref={textareaRef}
@@ -49,30 +49,25 @@ export function InputBar({ onSend, isLoading }: InputBarProps) {
               onKeyDown={handleKeyDown}
               onInput={handleInput}
               rows={1}
-              placeholder="원하는 메뉴나 문의 내용을 입력하세요. 예: 바삭하고 매운 치킨 추천해줘"
+              placeholder="예) 안 매운 순살 있어?"
               disabled={isLoading}
               aria-label="메시지 입력"
-              className="w-full resize-none overflow-hidden rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5 text-sm leading-7 text-gray-800 placeholder:text-gray-400 focus:border-[var(--accent)] focus:bg-white focus:outline-none disabled:opacity-60"
+              aria-describedby="input-notice"
+              className="block w-full resize-none overflow-hidden rounded-xl border border-line bg-white px-4 py-2.5 text-base leading-7 text-foreground placeholder:text-muted focus:border-foreground focus:outline-none disabled:opacity-60"
               style={{ minHeight: "48px", maxHeight: "160px" }}
             />
           </div>
           <button
             onClick={handleSend}
             disabled={!canSend}
-            aria-label="전송"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-white shadow-[0_4px_16px_rgba(232,25,44,0.30)] transition hover:bg-[var(--accent-deep)] hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-12 shrink-0 items-center justify-center rounded-xl bg-accent px-5 text-[15px] font-bold text-white transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="h-5 w-5 -rotate-45"
-              aria-hidden="true"
-            >
-              <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
-            </svg>
+            전송
           </button>
         </div>
+        <p id="input-notice" className="mt-2 text-[13px] text-muted">
+          BBQ 공식 서비스가 아니에요. 결제는 BBQ 공식 사이트에서 해 주세요.
+        </p>
       </div>
     </div>
   );
