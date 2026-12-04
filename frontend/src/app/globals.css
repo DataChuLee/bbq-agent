@@ -1,22 +1,27 @@
 @import "tailwindcss";
 
+/* 치킨집 주문서·메뉴판: 흰 바탕, 검정 잉크, BBQ 빨강을 넓은 면으로, 노랑은 강조 한 군데 */
 :root {
   --background: #ffffff;
-  --foreground: #1a1a1a;
-  --surface: rgba(255, 255, 255, 0.97);
-  --surface-strong: #ffffff;
-  --line: rgba(0, 0, 0, 0.08);
+  --foreground: #161616;
+  --muted: #6b6762;
+  --surface: #f5f3f0;
+  --line: #e6e2dd;
   --accent: #e8192c;
-  --accent-deep: #a8111f;
+  --accent-deep: #b3101f;
   --accent-yellow: #ffc72c;
-  --shadow: 0 20px 60px rgba(0, 0, 0, 0.10);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-yellow: var(--accent-yellow);
   --font-sans: var(--font-noto-sans-kr);
-  --font-mono: var(--font-noto-sans-kr);
   --font-display: var(--font-black-han-sans);
 }
 
@@ -26,11 +31,23 @@ body {
 }
 
 body {
-  background: #f8f8f8;
+  background: var(--background);
   color: var(--foreground);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 ::selection {
-  background: rgba(232, 25, 44, 0.15);
-  color: #a8111f;
+  background: var(--accent-yellow);
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

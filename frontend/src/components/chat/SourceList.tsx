@@ -16,7 +16,9 @@ export function SourceList({ sources }: SourceListProps) {
     <div className="mt-2.5">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 text-xs text-gray-400 transition-colors hover:text-gray-600"
+        type="button"
+        aria-expanded={open}
+        className="flex min-h-8 items-center gap-1.5 text-[13px] text-muted transition-colors hover:text-foreground"
       >
         <svg
           className="h-3.5 w-3.5"
@@ -32,7 +34,7 @@ export function SourceList({ sources }: SourceListProps) {
           />
         </svg>
         <span>참고 자료 {sources.length}건</span>
-        <span className="text-[10px]">{open ? "▴" : "▾"}</span>
+        <span aria-hidden="true">{open ? "접기" : "보기"}</span>
       </button>
 
       {open && (
@@ -47,19 +49,13 @@ export function SourceList({ sources }: SourceListProps) {
             return (
               <li
                 key={`${source.sourceType}:${source.content}:${i}`}
-                className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5"
+                className="border-l-2 border-line py-1 pl-3"
               >
-                <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-block rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
-                    {source.sourceType === "menu" ? "메뉴" : "고객지원"}
-                  </span>
-                  {category && (
-                    <span className="inline-block rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-500">
-                      {category}
-                    </span>
-                  )}
-                </div>
-                <p className="line-clamp-2 text-xs leading-5 text-gray-500">
+                <p className="text-[13px] font-bold text-foreground">
+                  {source.sourceType === "menu" ? "메뉴" : "고객지원"}
+                  {category ? <span className="font-normal text-muted"> · {category}</span> : null}
+                </p>
+                <p className="line-clamp-2 text-[13px] leading-5 text-muted">
                   {source.content}
                 </p>
               </li>

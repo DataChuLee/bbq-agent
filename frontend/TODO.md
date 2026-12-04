@@ -24,8 +24,17 @@
 - [x] ReadableStream/SSE 응답과 분할 프레임 파싱 지원
 - [x] intent 진행 상태와 menu/CS source 표시 통합
 - [x] 사용하지 않는 `src/lib/mockApi.ts` 제거
+- [x] "AI 템플릿" 느낌 걷어내기: 떠 있는 카드 프레임·글로우 그림자·호버 들썩임·자간 대문자 라벨·액센트 바·이모지 타일 제거, 메뉴판형 `MenuCard`, 영수증형 `OrderStatusCard`, 공용 `AssistantAvatar`
+- [x] 빈 화면 추천 질문을 실제 전송 버튼으로 연결 (`MessageList.onSend`)
+- [x] `TypingIndicator`를 시간 기반 가짜 단계 대신 intent 한 줄 상태로 교체
+- [x] 접근성 개선: 메시지 목록 `aria-live`, 로딩 `role="status"`, 배달/포장 `aria-pressed`
 
 ## 미완료
 - [ ] 대화 히스토리 백엔드 전송
 - [ ] 에러 바운더리 컴포넌트 추가
-- [ ] 접근성 개선: 새 메시지용 `aria-live`
+- [ ] 화면 회귀 테스트: mock SSE로 빈 화면·메뉴 카드·주문 상태를 캡처 비교 (현재는 수동 Playwright 스크립트)
+- [ ] 헤더 "bb·q AI" 표기가 확정된 제품명인지 확인
+
+## 리뷰 기록
+- 2026-12-04 시각 리디자인 1차 리뷰 ✅ (🔴 없음). 반영: `aria-live`를 확정 메시지 목록으로 한정, 무료 옵션 "+0원" 숨김, 빈 카테고리 줄 제거, 빈 화면 마스코트 `alt=""`, 미사용 `order` intent 라벨 삭제, 들여쓰기 정리
+- 보류(💡): 세션 생성 전 추천 버튼 클릭이 조용히 무시됨 → 세션 준비 state로 비활성화 검토 / `order.currentUrl` http(s) 검증은 데이터 계약 변경이라 `api.ts:toMessage`에서 별도 작업
