@@ -1,6 +1,7 @@
 "use client";
 
 import { OrderStatusMessage } from "@/types/chat";
+import { AssistantAvatar } from "./AssistantAvatar";
 
 interface OrderStatusCardProps {
   message: OrderStatusMessage;
@@ -12,90 +13,70 @@ function formatOrderType(orderType: string): string {
   return "미정";
 }
 
-function getStatusLabel(status: string): string {
-  if (status === "option_review") return "옵션 확인 필요";
-  if (status === "failed") return "주문 준비 실패";
-  return "장바구니 확인";
-}
-
-function getStatusClasses(status: string): string {
+function getStatus(status: string): { label: string; className: string } {
   if (status === "option_review") {
-    return "border-amber-200 bg-amber-50 text-amber-900";
+    return { label: "옵션 확인 필요", className: "bg-accent-yellow text-foreground" };
   }
-
   if (status === "failed") {
-    return "border-red-200 bg-red-50 text-red-900";
+    return { label: "주문 준비 실패", className: "bg-accent text-white" };
   }
-
-  return "border-emerald-200 bg-emerald-50 text-emerald-900";
+  return { label: "장바구니에 담았어요", className: "bg-foreground text-white" };
 }
 
 export function OrderStatusCard({ message }: OrderStatusCardProps) {
   const { order } = message;
-  const statusClasses = getStatusClasses(order.status);
+  const status = getStatus(order.status);
+  const options =
+    (order.selectedOptions?.length ?? 0) > 0
+      ? order.selectedOptions!.join(", ")
+      : order.expectedOptions.length > 0
+        ? order.expectedOptions.join(", ")
+        : "추가 옵션 없음";
+
+  const rows: Array<[string, string, boolean]> = [
+    ["주문 방식", formatOrderType(order.orderType), false],
+    ["옵션", options, false],
+  ];
+  if ((order.missingOptions?.length ?? 0) > 0) {
+    rows.push(["확인할 옵션", order.missingOptions!.join(", "), true]);
+  }
 
   return (
     <div className="flex items-start gap-3">
-      <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-sm font-black text-white shadow-[0_4px_12px_rgba(232,25,44,0.24)]">
-        B
-      </div>
-      <article className="w-full max-w-[82%] rounded-[1.4rem] rounded-tl-sm border border-gray-200 bg-white px-4 py-4 shadow-[0_4px_16px_rgba(0,0,0,0.06)] sm:px-5">
-        <div
-          className={`mb-4 inline-flex rounded-full border px-3 py-1 text-[11px] font-black ${statusClasses}`}
-        >
-          {getStatusLabel(order.status)}
-        </div>
+      <AssistantAvatar />
+      <article className="w-full max-w-md overflow-hidden rounded-2xl rounded-tl-md border border-line bg-white">
+        <p className={`px-4 py-2 text-[13px] font-bold ${status.className}`}>{status.label}</p>
+        <div className="px-4 pb-4 pt-3">
+          <h3 className="text-lg font-bold leading-snug text-foreground">
+            {order.menuName || "선택한 메뉴"}
+          </h3>
+          <p className="mt-1 text-sm leading-6 text-muted">{order.message}</p>
 
-        <h3 className="text-base font-black leading-6 text-gray-950">
-          {order.menuName || "선택한 메뉴"}
-        </h3>
-        <p className="mt-2 text-sm leading-6 text-gray-600">{order.message}</p>
+          <dl className="mt-3 border-t border-dashed border-line text-sm">
+            {rows.map(([label, value, warn]) => (
+              <div
+                key={label}
+                className="flex justify-between gap-4 border-b border-dashed border-line py-2.5"
+              >
+                <dt className="shrink-0 text-muted">{label}</dt>
+                <dd className={`text-right font-bold ${warn ? "text-accent" : "text-foreground"}`}>
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-          <div className="rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
-            <dt className="text-[10px] font-black uppercase tracking-[0.16em] text-gray-400">
-              주문 방식
-            </dt>
-            <dd className="mt-1 font-bold text-gray-800">
-              {formatOrderType(order.orderType)}
-            </dd>
-          </div>
-          <div className="rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
-            <dt className="text-[10px] font-black uppercase tracking-[0.16em] text-gray-400">
-              옵션
-            </dt>
-            <dd className="mt-1 font-bold leading-5 text-gray-800">
-              {(order.selectedOptions?.length ?? 0) > 0
-                ? order.selectedOptions?.join(", ")
-                : order.expectedOptions.length > 0
-                  ? order.expectedOptions.join(", ")
-                  : "추가 옵션 없음"}
-            </dd>
-          </div>
-          {(order.missingOptions?.length ?? 0) > 0 ? (
-            <div className="rounded-xl border border-amber-100 bg-amber-50 px-3 py-2.5 sm:col-span-2">
-              <dt className="text-[10px] font-black uppercase tracking-[0.16em] text-amber-600">
-                확인 필요 옵션
-              </dt>
-              <dd className="mt-1 font-bold leading-5 text-amber-900">
-                {order.missingOptions?.join(", ")}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-
-        <div className="mt-4 rounded-xl border border-red-100 bg-red-50/70 px-3.5 py-3">
-          <p className="text-sm font-semibold leading-6 text-gray-800">
+          <p className="mt-3 text-sm leading-6 text-foreground">
             {order.nextAction || "BBQ 공식 사이트에서 장바구니와 결제를 확인해 주세요."}
           </p>
           {order.currentUrl ? (
             <a
-              className="mt-2 inline-flex items-center gap-1.5 text-xs font-black text-[var(--accent)]"
+              className="mt-2 inline-block text-sm font-bold text-accent underline underline-offset-4"
               href={order.currentUrl}
               target="_blank"
               rel="noreferrer"
             >
-              현재 BBQ 페이지
+              BBQ 페이지 열기
             </a>
           ) : null}
         </div>
