@@ -14,6 +14,11 @@
 | `src/components/chat/` | 메시지, 메뉴 카드, 입력창, 로딩 UI |
 | `src/lib/api.ts` | `createSession`, `streamMessage` (SSE 파싱 포함) |
 | `src/types/chat.ts` | 프론트엔드 메시지 계약 |
+| `src/lib/cartMessage.ts` | 담기 버튼이 보내는 사용자 문장 (`buildCartRequestMessage`) |
+| `src/lib/devFlags.ts` | 개발 모드 전용 표시 (`SHOW_SOURCES`) |
+| `src/lib/format.ts` | 금액 표기 `won` |
+| `e2e/` | Playwright 인수조건 테스트. `/api/*`를 가짜 응답으로 바꾼다 (`e2e/support/mock.ts`) |
+| `playwright.config.ts` / `playwright.prod.config.ts` | 개발 서버 / 운영 빌드로 e2e 실행. 테스트는 `test.info().config.metadata.mode`로 모드를 안다 |
 
 ## 로컬 계약
 - 세션은 `ChatContainer` 마운트 시 `createSession()`으로 생성한다. 생성된 ID는 `sessionIdRef`에 보관한다.
@@ -23,6 +28,12 @@
 - `MessageList`는 `streamingContent: string | null` prop을 받아 스트리밍 중 토큰을 말풍선으로 표시한다.
 - 새 응답 타입을 추가하면 `api.ts:toMessage`, `src/types/chat.ts`, 렌더러 순서로 확장한다.
 - 입력창 Enter 전송 규칙을 바꿀 때는 한글 IME 조합 중 전송 방지를 유지한다.
+- 추천 결과(`MenuCardList`)는 받은 순서의 첫 메뉴를 크게(`MenuCard`), 나머지는 한 줄(`MenuRow`)로 그린다. 프론트에서 다시 정렬하지 않는다. 메뉴 0개면 아무것도 그리지 않는다.
+- 배달·포장(`orderType`)은 `ChatContainer` 상태 하나이고 `InputBar` 위에서만 고른다. 담기 버튼은 이 값을 `selectedOrder.orderType`으로 보낸다.
+- 담기 문장은 `buildCartRequestMessage`로만 만든다. 백엔드는 이 문장도 의도 분류하므로 `graph/intent.py` `ORDER_MARKERS`에 걸려야 한다. 바꾸면 `e2e/fixtures/order-messages.json`을 고치고 `tests/test_order_message_marker.py`와 e2e를 함께 돌린다.
+- 백엔드 `order_status`에는 가격이 없다. 담기 때 계산한 `PriceSummary`를 기억해 두었다가 메뉴명이 같은 주문 상태 메시지에만 붙인다 (`ChatContainer`).
+- 키보드 이동을 검증하는 e2e는 `locator.focus()` 대신 `tabTo()`(Tab만 누름)를 쓴다. `focus()`로 건너뛰면 포커스 소실 버그를 가린다.
+- 모서리 둥글기는 3단계만 쓴다: 큰 덩어리(메뉴판·확인 카드·모달) `rounded-2xl` / 말풍선·입력창 `rounded-xl` / 버튼·선택지 `rounded-lg`. 원형(아바타·점)만 `rounded-full`.
 
 ## 객체 지향 로컬 계약
 - React UI는 함수형 컴포넌트와 hook 기반 상태 관리를 우선한다. 새 class component를 만들지 않는다.
@@ -54,5 +65,7 @@
 
 ## 검증 방법
 - `cd frontend && npm run lint`
+- `cd frontend && npm run test:e2e` (개발 서버), `npm run test:e2e:prod` (운영 빌드, 참고 자료 숨김 확인). 브라우저가 없으면 `npx playwright install chromium`
+- 개발 서버가 CSS를 예전 것으로 내보내면 `.next/dev`를 지우고 다시 띄운다
 - `cd frontend && npm run dev` 후 변경한 채팅 흐름 직접 확인
 - 입력창 변경 시 빈 입력, 로딩 중 중복 전송, 한글 IME 입력을 함께 확인

@@ -51,3 +51,21 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 키보드 포커스: 모든 조작 요소에 같은 굵은 테두리.
+   일부러 @layer 밖에 둬서 Tailwind 유틸리티(focus:outline-none 등)로 끌 수 없게 한다 */
+:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+/* 주문 상태 영수증: 위아래 톱니 가장자리 (mask) */
+.receipt {
+  --tooth: 7px;
+  padding-block: var(--tooth);
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg)
+      top / calc(2 * var(--tooth)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+      bottom / calc(2 * var(--tooth)) 51% repeat-x;
+}

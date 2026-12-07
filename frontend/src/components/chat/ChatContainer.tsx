@@ -2,18 +2,27 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ManualCheckpoint, Message, SelectedOrder } from "@/types/chat";
+import {
+  ManualCheckpoint,
+  Message,
+  OrderType,
+  PriceSummary,
+  SelectedOrder,
+} from "@/types/chat";
 import {
   createSession,
   resumeManualCheckpoint,
   streamMessage,
 } from "@/lib/api";
+import { buildCartRequestMessage } from "@/lib/cartMessage";
 import { MessageList } from "./MessageList";
 import { InputBar } from "./InputBar";
 
 function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
+
+type PendingCart = { menuName: string; priceSummary: PriceSummary };
 
 export function ChatContainer() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -24,7 +33,11 @@ export function ChatContainer() {
     useState<ManualCheckpoint | null>(null);
   const [isResumingCheckpoint, setIsResumingCheckpoint] = useState(false);
   const [sessionError, setSessionError] = useState(false);
+  const [orderType, setOrderType] = useState<OrderType>("delivery");
+  /** 담기 버튼으로 보낸 요청이 진행 중일 때 true. 진행 표시를 의도와 관계없이 고정한다 */
+  const [isCartPending, setIsCartPending] = useState(false);
   const sessionIdRef = useRef<string | null>(null);
+  const pendingCartRef = useRef<PendingCart | null>(null);
 
   useEffect(() => {
     createSession()
@@ -44,6 +57,16 @@ export function ChatContainer() {
         sessionIdRef.current = id;
       })
       .catch(() => setSessionError(true));
+  }
+
+  function finishStream() {
+    setIsLoading(false);
+    setStreamingContent(null);
+    setCurrentIntent(null);
+    setManualCheckpoint(null);
+    setIsResumingCheckpoint(false);
+    setIsCartPending(false);
+    pendingCartRef.current = null;
   }
 
   async function handleSend(
@@ -80,33 +103,29 @@ export function ChatContainer() {
       onMessage: (msg) => {
         setStreamingContent(null);
         setManualCheckpoint(null);
-        setMessages((prev) => [...prev, msg]);
+        const pending = pendingCartRef.current;
+        const withPrice =
+          msg.type === "order_status" &&
+          pending &&
+          pending.menuName === msg.order.menuName
+            ? { ...msg, priceSummary: pending.priceSummary }
+            : msg;
+        setMessages((prev) => [...prev, withPrice]);
       },
-      onDone: () => {
-        setIsLoading(false);
-        setStreamingContent(null);
-        setCurrentIntent(null);
-        setManualCheckpoint(null);
-        setIsResumingCheckpoint(false);
-      },
+      onDone: finishStream,
       onError: (err) => {
         console.error("스트리밍 오류:", err);
-        setStreamingContent(null);
         setMessages((prev) => [
           ...prev,
           {
             id: generateId(),
             role: "assistant",
             type: "text",
-            content:
-              "죄송합니다. 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+            content: "답을 받지 못했어요. 잠시 뒤 다시 보내 주세요.",
             timestamp: new Date(),
           },
         ]);
-        setIsLoading(false);
-        setCurrentIntent(null);
-        setManualCheckpoint(null);
-        setIsResumingCheckpoint(false);
+        finishStream();
       },
     });
   }
@@ -132,24 +151,22 @@ export function ChatContainer() {
           id: generateId(),
           role: "assistant",
           type: "text",
-          content:
-            "브라우저 작업을 다시 시작하지 못했습니다. 잠시 후 다시 눌러주세요.",
+          content: "장바구니 담기를 다시 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
           timestamp: new Date(),
         },
       ]);
     }
   }
 
-  async function handleOrderSelected(selectedOrder: SelectedOrder) {
-    const orderTypeText =
-      selectedOrder.orderType === "delivery" ? "배달" : "포장";
-    const optionText =
-      selectedOrder.options.length > 0
-        ? ` 옵션: ${selectedOrder.options.join(", ")}`
-        : "";
-
+  async function handleAddToCart(
+    order: Omit<SelectedOrder, "orderType">,
+    priceSummary: PriceSummary,
+  ) {
+    const selectedOrder: SelectedOrder = { ...order, orderType };
+    pendingCartRef.current = { menuName: order.menuName, priceSummary };
+    setIsCartPending(true);
     await handleSend(
-      `${selectedOrder.menuName}${optionText} ${orderTypeText} 주문 준비해줘.`,
+      buildCartRequestMessage(order.menuName, order.options, orderType),
       selectedOrder,
     );
   }
@@ -162,7 +179,7 @@ export function ChatContainer() {
           alt=""
           width={32}
           height={32}
-          className="rounded-md bg-accent"
+          className="rounded-lg bg-accent"
         />
         <h1 className="font-display text-xl leading-none text-white">
           BBQ
@@ -178,12 +195,11 @@ export function ChatContainer() {
         <div className="flex flex-1 px-4 sm:px-6">
           <div className="mx-auto flex w-full max-w-4xl flex-col items-start justify-center gap-4">
             <p className="text-base font-bold text-foreground">
-              서버에 연결하지 못했어요.
+              지금은 메뉴를 불러올 수 없어요.
             </p>
-            <p className="text-sm text-muted">
-              백엔드가 실행 중인지 확인한 뒤 다시 연결해 주세요.
-            </p>
+            <p className="text-sm text-muted">잠시 뒤 다시 연결해 주세요.</p>
             <button
+              type="button"
               onClick={handleRetry}
               className="h-11 rounded-lg bg-accent px-5 text-sm font-bold text-white transition-colors hover:bg-accent-deep"
             >
@@ -202,15 +218,21 @@ export function ChatContainer() {
         <MessageList
           messages={messages}
           isLoading={isLoading}
-          onOrderSelected={handleOrderSelected}
+          onAddToCart={handleAddToCart}
           onSend={handleSend}
           manualCheckpoint={manualCheckpoint}
           isResumingCheckpoint={isResumingCheckpoint}
           onResumeCheckpoint={handleResumeCheckpoint}
           streamingContent={streamingContent}
           currentIntent={currentIntent}
+          isCartPending={isCartPending}
         />
-        <InputBar onSend={handleSend} isLoading={isLoading} />
+        <InputBar
+          onSend={handleSend}
+          isLoading={isLoading}
+          orderType={orderType}
+          onOrderTypeChange={setOrderType}
+        />
       </div>
     </div>
   );

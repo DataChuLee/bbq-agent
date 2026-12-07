@@ -2,7 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ManualCheckpoint, Message, SelectedOrder } from "@/types/chat";
+import {
+  ManualCheckpoint,
+  Message,
+  PriceSummary,
+  SelectedOrder,
+} from "@/types/chat";
+import { SHOW_SOURCES } from "@/lib/devFlags";
 import { ManualCheckpointCard } from "./ManualCheckpointCard";
 import { MessageBubble } from "./MessageBubble";
 import { MenuCardList } from "./MenuCardList";
@@ -11,15 +17,18 @@ import { SourceList } from "./SourceList";
 import { TypingIndicator } from "./TypingIndicator";
 
 const SUGGESTIONS = [
-  "매운 치킨 추천해줘",
-  "혼자 먹기 좋은 메뉴 뭐 있어?",
-  "주문 취소는 어떻게 해?",
+  "안 매운 순살 있어?",
+  "둘이 먹을 세트 추천해줘",
+  "치즈 들어간 메뉴 보여줘",
 ];
 
 interface MessageListProps {
   messages: Message[];
   isLoading: boolean;
-  onOrderSelected: (selectedOrder: SelectedOrder) => void;
+  onAddToCart: (
+    order: Omit<SelectedOrder, "orderType">,
+    priceSummary: PriceSummary,
+  ) => void;
   /** 빈 화면의 추천 질문을 눌렀을 때 바로 전송한다 */
   onSend: (query: string) => void;
   manualCheckpoint: ManualCheckpoint | null;
@@ -28,18 +37,21 @@ interface MessageListProps {
   /** 스트리밍 중 누적 토큰. null이면 스트리밍 없음 */
   streamingContent: string | null;
   currentIntent: string | null;
+  /** 담기 버튼으로 보낸 요청이 진행 중이면 진행 표시를 "장바구니에 담는 중"으로 고정한다 */
+  isCartPending: boolean;
 }
 
 export function MessageList({
   messages,
   isLoading,
-  onOrderSelected,
+  onAddToCart,
   onSend,
   manualCheckpoint,
   isResumingCheckpoint,
   onResumeCheckpoint,
   streamingContent,
   currentIntent,
+  isCartPending,
 }: MessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -75,7 +87,7 @@ export function MessageList({
                 type="button"
                 onClick={() => onSend(suggestion)}
                 disabled={isLoading}
-                className="h-11 rounded-full border border-line bg-white px-4 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+                className="h-11 rounded-lg border border-line bg-white px-4 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
               >
                 {suggestion}
               </button>
@@ -97,9 +109,9 @@ export function MessageList({
                   <MenuCardList
                     isLoading={isLoading}
                     message={message}
-                    onOrderSelected={onOrderSelected}
+                    onAddToCart={onAddToCart}
                   />
-                  {message.sources && message.sources.length > 0 ? (
+                  {SHOW_SOURCES && message.sources && message.sources.length > 0 ? (
                     <div className="ml-12">
                       <SourceList sources={message.sources} />
                     </div>
@@ -135,8 +147,9 @@ export function MessageList({
           />
         ) : isLoading ? (
           <TypingIndicator
-            key={currentIntent ?? "pending"}
+            key={isCartPending ? "cart" : (currentIntent ?? "pending")}
             intent={currentIntent}
+            label={isCartPending ? "장바구니에 담는 중" : undefined}
           />
         ) : null}
       </div>

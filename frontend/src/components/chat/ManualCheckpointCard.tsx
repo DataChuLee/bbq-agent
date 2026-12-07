@@ -17,7 +17,7 @@ export function ManualCheckpointCard({
   return (
     <div className="flex items-start gap-3">
       <AssistantAvatar />
-      <article className="w-full max-w-[82%] overflow-hidden rounded-2xl rounded-tl-md border border-line bg-white">
+      <article className="w-full max-w-[82%] overflow-hidden rounded-2xl border border-line bg-white">
         <p className="bg-accent-yellow px-4 py-2 text-[13px] font-bold text-foreground">
           직접 해주셔야 해요
         </p>
@@ -35,7 +35,7 @@ export function ManualCheckpointCard({
             disabled={isResuming}
             className="mt-4 h-11 rounded-lg bg-accent px-5 text-sm font-bold text-white transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isResuming ? "이어서 준비하는 중" : "완료했어요"}
+            {isResuming ? "장바구니에 담는 중" : "완료했어요"}
           </button>
         </div>
       </article>
