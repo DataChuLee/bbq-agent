@@ -160,11 +160,18 @@ export type ChatRequestBody = {
 export async function mockBackend(
   page: Page,
   responder: ChatResponder,
-  opts: { sessionFails?: boolean } = {},
+  opts: {
+    sessionFails?: boolean;
+    /** 첫 세션 요청만 실패시킨다 (다시 연결 흐름) */
+    sessionFailsFirst?: boolean;
+    uniqueSessions?: boolean;
+  } = {},
 ): Promise<{ requests: ChatRequestBody[] }> {
   const requests: ChatRequestBody[] = [];
-  await page.route("**/api/sessions", (route) =>
-    opts.sessionFails
+  let sessionCount = 0;
+  await page.route("**/api/sessions", (route) => {
+    sessionCount += 1;
+    return opts.sessionFails || (opts.sessionFailsFirst && sessionCount === 1)
       ? route.fulfill({
           status: 502,
           contentType: "application/json",
@@ -173,9 +180,11 @@ export async function mockBackend(
       : route.fulfill({
           status: 200,
           contentType: "application/json",
-          body: JSON.stringify({ sessionId: "s-e2e" }),
-        }),
-  );
+          body: JSON.stringify({
+            sessionId: opts.uniqueSessions ? `s-${sessionCount}` : "s-e2e",
+          }),
+        });
+  });
   await page.route("**/api/chat", async (route) => {
     const body = (route.request() as Request).postDataJSON() as ChatRequestBody;
     requests.push(body);
@@ -189,10 +198,10 @@ export async function mockBackend(
   return { requests };
 }
 
-/** 첫 화면을 열고 세션이 만들어질 때까지 기다린다 */
-export async function openChat(page: Page): Promise<void> {
+/** 채팅 화면을 열고 세션이 만들어질 때까지 기다린다. path로 `/chat?q=…`도 연다 */
+export async function openChat(page: Page, path = "/chat"): Promise<void> {
   const session = page.waitForResponse("**/api/sessions");
-  await page.goto("/");
+  await page.goto(path);
   await session;
 }
 

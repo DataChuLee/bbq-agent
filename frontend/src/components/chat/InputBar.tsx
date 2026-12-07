@@ -1,6 +1,7 @@
 "use client";
 
 import { KeyboardEvent, useRef, useState } from "react";
+import { NOTICE } from "@/lib/copy";
 import { OrderType } from "@/types/chat";
 
 const ORDER_TYPES: Array<[OrderType, string]> = [
@@ -107,7 +108,7 @@ export function InputBar({
           </button>
         </div>
         <p id="input-notice" className="mt-2 text-[13px] text-muted">
-          BBQ 공식 서비스가 아니에요. 결제는 BBQ 공식 사이트에서 해 주세요.
+          {NOTICE}
         </p>
       </div>
     </div>

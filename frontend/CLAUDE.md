@@ -8,7 +8,9 @@
 ## 주요 엔트리포인트
 | 경로 | 역할 |
 |---|---|
-| `src/app/page.tsx` | 메인 채팅 페이지 |
+| `src/app/page.tsx` | 랜딩 (서버 컴포넌트, `/api/*`를 부르지 않음) |
+| `src/app/chat/page.tsx` | 채팅 페이지 (`?q=`는 `ChatContainer`가 읽음) |
+| `src/components/landing/` | 랜딩 대화 예시 (`exampleConversation.ts` 고정 데이터) |
 | `src/app/api/sessions/route.ts` | `POST /sessions` 프록시 — 세션 생성 |
 | `src/app/api/chat/route.ts` | `POST /sessions/{id}/responses/stream` SSE 스트림 프록시 |
 | `src/components/chat/` | 메시지, 메뉴 카드, 입력창, 로딩 UI |
@@ -17,6 +19,8 @@
 | `src/lib/cartMessage.ts` | 담기 버튼이 보내는 사용자 문장 (`buildCartRequestMessage`) |
 | `src/lib/devFlags.ts` | 개발 모드 전용 표시 (`SHOW_SOURCES`) |
 | `src/lib/format.ts` | 금액 표기 `won` |
+| `src/lib/copy.ts` | 여러 화면이 같이 쓰는 문장: 비공식 고지 `NOTICE`, 추천 질문 `SUGGESTED_QUESTIONS` |
+| `src/lib/initialQuery.ts` | `/chat?q=` 정리 (앞뒤 공백 제거, 200자) |
 | `e2e/` | Playwright 인수조건 테스트. `/api/*`를 가짜 응답으로 바꾼다 (`e2e/support/mock.ts`) |
 | `playwright.config.ts` / `playwright.prod.config.ts` | 개발 서버 / 운영 빌드로 e2e 실행. 테스트는 `test.info().config.metadata.mode`로 모드를 안다 |
 
@@ -33,6 +37,10 @@
 - 담기 문장은 `buildCartRequestMessage`로만 만든다. 백엔드는 이 문장도 의도 분류하므로 `graph/intent.py` `ORDER_MARKERS`에 걸려야 한다. 바꾸면 `e2e/fixtures/order-messages.json`을 고치고 `tests/test_order_message_marker.py`와 e2e를 함께 돌린다.
 - 백엔드 `order_status`에는 가격이 없다. 담기 때 계산한 `PriceSummary`를 기억해 두었다가 메뉴명이 같은 주문 상태 메시지에만 붙인다 (`ChatContainer`).
 - 키보드 이동을 검증하는 e2e는 `locator.focus()` 대신 `tabTo()`(Tab만 누름)를 쓴다. `focus()`로 건너뛰면 포커스 소실 버그를 가린다.
+- 첫 메시지(`/chat?q=`)는 `ChatContainer`가 마운트 때 `window.location`에서 한 번 읽고 바로 주소에서 지운 뒤, 세션이 만들어지면 한 번만 보낸다 (`initialQueryRef`·`initialSentRef`). 서버 prop(`searchParams`)으로 받지 않는다: 뒤로가기 때 예전 값으로 다시 그려져 재전송된다.
+- 세션 effect는 정리 함수로 `ignore`를 세워, effect가 두 번 돌 때 먼저 만든 세션 결과를 버린다.
+- 랜딩 대화 예시에도 `menu-board`·`receipt`가 있다. 랜딩에서 채팅으로 넘어가는 e2e는 이 testid만 기다리지 말고 입력창이나 요청 수를 먼저 기다린다.
+- 랜딩 대화 예시는 채팅 컴포넌트를 그대로 쓴다. 채팅 컴포넌트를 바꾸면 랜딩 화면도 바뀐다. 예시 영역은 `inert`라 보조기기가 못 읽으므로 `exampleTranscript`(sr-only)를 같은 데이터에서 만든다.
 - 모서리 둥글기는 3단계만 쓴다: 큰 덩어리(메뉴판·확인 카드·모달) `rounded-2xl` / 말풍선·입력창 `rounded-xl` / 버튼·선택지 `rounded-lg`. 원형(아바타·점)만 `rounded-full`.
 
 ## 객체 지향 로컬 계약
