@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   ManualCheckpoint,
   Message,
@@ -15,6 +16,7 @@ import {
   streamMessage,
 } from "@/lib/api";
 import { buildCartRequestMessage } from "@/lib/cartMessage";
+import { normalizeInitialQuery } from "@/lib/initialQuery";
 import { MessageList } from "./MessageList";
 import { InputBar } from "./InputBar";
 
@@ -38,23 +40,20 @@ export function ChatContainer() {
   const [isCartPending, setIsCartPending] = useState(false);
   const sessionIdRef = useRef<string | null>(null);
   const pendingCartRef = useRef<PendingCart | null>(null);
-
-  useEffect(() => {
-    createSession()
-      .then((id) => {
-        sessionIdRef.current = id;
-      })
-      .catch((err) => {
-        console.error("세션 생성 실패:", err);
-        setSessionError(true);
-      });
-  }, []);
+  /**
+   * 랜딩 추천 질문이 `/chat?q=`로 넘긴 첫 메시지. 마운트 때 주소에서 한 번 읽고 바로 지운다
+   * (undefined = 아직 안 읽음). 서버 prop으로 받으면 뒤로가기 때 예전 값으로 다시 그려져 재전송된다.
+   */
+  const initialQueryRef = useRef<string | null | undefined>(undefined);
+  /** 첫 메시지는 한 번만 보낸다 */
+  const initialSentRef = useRef(false);
 
   function handleRetry() {
     setSessionError(false);
     createSession()
       .then((id) => {
         sessionIdRef.current = id;
+        sendInitialQuery();
       })
       .catch(() => setSessionError(true));
   }
@@ -130,6 +129,46 @@ export function ChatContainer() {
     });
   }
 
+  function sendInitialQuery() {
+    const query = initialQueryRef.current;
+    if (!query || initialSentRef.current) return;
+    initialSentRef.current = true;
+    void handleSend(query);
+  }
+  const onSessionReady = useEffectEvent(sendInitialQuery);
+
+  useEffect(() => {
+    if (initialQueryRef.current === undefined) {
+      const url = new URL(window.location.href);
+      initialQueryRef.current = normalizeInitialQuery(url.searchParams.get("q"));
+      if (url.searchParams.has("q")) {
+        // 새로고침·뒤로가기로 다시 보내지 않게 주소에서 지운다
+        url.searchParams.delete("q");
+        window.history.replaceState(
+          window.history.state,
+          "",
+          url.pathname + url.search + url.hash,
+        );
+      }
+    }
+    // effect가 두 번 돌면(StrictMode) 먼저 만든 세션은 버린다. 늦게 끝난 쪽이 덮어쓰지 않게
+    let ignore = false;
+    createSession()
+      .then((id) => {
+        if (ignore) return;
+        sessionIdRef.current = id;
+        onSessionReady();
+      })
+      .catch((err) => {
+        if (ignore) return;
+        console.error("세션 생성 실패:", err);
+        setSessionError(true);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   async function handleResumeCheckpoint() {
     if (!sessionIdRef.current || !manualCheckpoint || isResumingCheckpoint)
       return;
@@ -174,16 +213,18 @@ export function ChatContainer() {
   const header = (
     <header className="shrink-0 border-b-4 border-accent bg-foreground px-4 sm:px-6">
       <div className="mx-auto flex h-14 w-full max-w-4xl items-center gap-3">
-        <Image
-          src="/bbq-mascot.png"
-          alt=""
-          width={32}
-          height={32}
-          className="rounded-lg bg-accent"
-        />
-        <h1 className="font-display text-xl leading-none text-white">
-          BBQ
-        </h1>
+        <Link href="/" className="flex items-center gap-3 rounded-lg">
+          <Image
+            src="/bbq-mascot.png"
+            alt=""
+            width={32}
+            height={32}
+            className="rounded-lg bg-accent"
+          />
+          <h1 className="font-display text-xl leading-none text-white">
+            BBQ
+          </h1>
+        </Link>
       </div>
     </header>
   );

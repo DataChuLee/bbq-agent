@@ -8,6 +8,7 @@ import {
   PriceSummary,
   SelectedOrder,
 } from "@/types/chat";
+import { SUGGESTED_QUESTIONS } from "@/lib/copy";
 import { SHOW_SOURCES } from "@/lib/devFlags";
 import { ManualCheckpointCard } from "./ManualCheckpointCard";
 import { MessageBubble } from "./MessageBubble";
@@ -15,12 +16,6 @@ import { MenuCardList } from "./MenuCardList";
 import { OrderStatusCard } from "./OrderStatusCard";
 import { SourceList } from "./SourceList";
 import { TypingIndicator } from "./TypingIndicator";
-
-const SUGGESTIONS = [
-  "안 매운 순살 있어?",
-  "둘이 먹을 세트 추천해줘",
-  "치즈 들어간 메뉴 보여줘",
-];
 
 interface MessageListProps {
   messages: Message[];
@@ -81,7 +76,7 @@ export function MessageList({
             먹고 싶은 걸 그대로 말해 주세요.
           </p>
           <div className="flex flex-wrap gap-2">
-            {SUGGESTIONS.map((suggestion) => (
+            {SUGGESTED_QUESTIONS.map((suggestion) => (
               <button
                 key={suggestion}
                 type="button"
