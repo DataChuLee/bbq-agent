@@ -82,6 +82,14 @@ export type OrderStatusMessage = {
   type: "order_status";
   order: OrderStatus;
   timestamp: Date;
+  /** 담기 버튼을 누를 때 프론트가 계산한 금액. 백엔드 주문 상태에는 가격이 없다 */
+  priceSummary?: PriceSummary;
+};
+
+export type PriceSummary = {
+  basePrice: number;
+  addPrice: number;
+  total: number;
 };
 
 export type ManualCheckpoint = {

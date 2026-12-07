@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { Ref, useState } from "react";
+import { won } from "@/lib/format";
 import {
   MenuCard as MenuCardType,
-  OrderType,
+  PriceSummary,
   SelectedOrder,
 } from "@/types/chat";
 import {
@@ -17,7 +18,12 @@ import {
 interface MenuCardProps {
   card: MenuCardType;
   isLoading: boolean;
-  onOrderSelected: (selectedOrder: SelectedOrder) => void;
+  onAddToCart: (
+    order: Omit<SelectedOrder, "orderType">,
+    priceSummary: PriceSummary,
+  ) => void;
+  /** 한 줄 메뉴와 자리를 바꾼 뒤 포커스를 받을 제목 */
+  headingRef?: Ref<HTMLHeadingElement>;
 }
 
 type DetailItem = {
@@ -41,7 +47,7 @@ function normalizeText(value?: string): string {
 }
 
 function formatReadable(value: string): string {
-  return normalizeText(value).replace(/\s*\/\s*/g, " · ");
+  return normalizeText(value).replace(/\s*\/\s*/g, ", ");
 }
 
 function getOptionSummary(value: string): string {
@@ -158,36 +164,39 @@ function getCardDetails(card: MenuCardType): {
   return { summary, notes, facts, allergy };
 }
 
-export function MenuCard({ card, isLoading, onOrderSelected }: MenuCardProps) {
+/** 전단지 메뉴판의 큰 자리. 받은 메뉴 중 하나만 이렇게 보인다 */
+export function MenuCard({ card, isLoading, onAddToCart, headingRef }: MenuCardProps) {
   const [imageHidden, setImageHidden] = useState(false);
   const [detailsExpanded, setDetailsExpanded] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [orderType, setOrderType] = useState<OrderType>("delivery");
   const [selectedOptions, setSelectedOptions] = useState<SelectedOptions>({
     required: {},
     optional: {},
   });
-  const hasImage = Boolean(card.imageURL);
-  const showImage = hasImage && !imageHidden;
+  const showImage = Boolean(card.imageURL) && !imageHidden;
   const optionGroups = parseMenuOptionGroups(getCardOptionValue(card));
   const selectionDetails = getSelectionDetails(optionGroups, selectedOptions);
   const totalPrice = card.price + selectionDetails.addPrice;
-  const formattedPrice = new Intl.NumberFormat("ko-KR").format(totalPrice);
   const { summary, notes, facts, allergy } = getCardDetails(card);
   const hasExpandableDetails =
     summary.length > 70 || notes.some((note) => note.length > 45);
 
-  function handleOrderSelected() {
-    onOrderSelected({
-      menuName: card.name,
-      menuCategory: card.category,
-      options: selectionDetails.names,
-      optionDetails: selectionDetails.details,
-      orderType,
-    });
+  function handleAddToCart() {
+    onAddToCart(
+      {
+        menuName: card.name,
+        menuCategory: card.category,
+        options: selectionDetails.names,
+        optionDetails: selectionDetails.details,
+      },
+      {
+        basePrice: card.price,
+        addPrice: selectionDetails.addPrice,
+        total: totalPrice,
+      },
+    );
   }
 
-  const won = (value: number) => new Intl.NumberFormat("ko-KR").format(value);
   const listFacts = facts.filter((fact) => fact.label !== "카테고리");
   const clamp = (lines: number) =>
     detailsExpanded
@@ -201,160 +210,173 @@ export function MenuCard({ card, isLoading, onOrderSelected }: MenuCardProps) {
 
   return (
     <>
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
-      {hasImage ? (
-        <div className="relative aspect-[4/3] overflow-hidden bg-surface">
-          {showImage ? (
+      <article
+        data-testid="menu-featured"
+        className={`overflow-hidden rounded-2xl border-2 border-foreground bg-white ${
+          showImage ? "sm:grid sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : ""
+        }`}
+      >
+        {showImage ? (
+          <div className="relative aspect-[4/3] bg-surface sm:aspect-auto sm:min-h-full">
             <Image
               src={card.imageURL!}
               alt={card.name}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              sizes="(max-width: 640px) 100vw, 360px"
               className="object-cover"
               onError={() => setImageHidden(true)}
             />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Image
-                src="/bbq-mascot.png"
-                alt=""
-                width={88}
-                height={88}
-                className="rounded-2xl bg-accent opacity-90"
-              />
-            </div>
-          )}
-        </div>
-      ) : null}
-
-      <div className="flex flex-1 flex-col p-4">
-        {card.category ? (
-          <p className="text-[13px] text-muted">{formatReadable(card.category)}</p>
-        ) : null}
-        <div className="mt-0.5 flex items-start justify-between gap-3">
-          <h3 className="text-[17px] font-bold leading-snug text-foreground">{card.name}</h3>
-          <p className="shrink-0 whitespace-nowrap pt-0.5 text-lg font-bold tabular-nums text-foreground">
-            {formattedPrice}원
-          </p>
-        </div>
-
-        {card.recommendationReason ? (
-          <p className="mt-3 text-sm leading-6 text-foreground">
-            <span className="mr-1.5 rounded bg-accent-yellow px-1.5 py-0.5 text-[13px] font-bold">
-              추천
-            </span>
-            {card.recommendationReason}
-          </p>
-        ) : null}
-
-        {summary ? (
-          <div className="mt-3 space-y-1.5 text-sm leading-6 text-muted">
-            <p style={clamp(3)}>{summary}</p>
-            {notes.map((note, index) => (
-              <p key={`${card.name}-note-${index}`} style={clamp(2)}>
-                {note}
-              </p>
-            ))}
-            {hasExpandableDetails ? (
-              <button
-                type="button"
-                className="text-[13px] font-bold text-foreground underline underline-offset-4"
-                onClick={() => setDetailsExpanded((current) => !current)}
-                aria-expanded={detailsExpanded}
-              >
-                {detailsExpanded ? "접기" : "더보기"}
-              </button>
-            ) : null}
           </div>
         ) : null}
 
-        {listFacts.length > 0 || allergy ? (
-          <dl className="mt-3 border-t border-dashed border-line text-sm">
-            {listFacts.map((fact) => {
-              const isOptions = fact.label === "옵션" && optionGroups.length > 0;
-              const value =
-                fact.label === "영양"
-                  ? getFactEntries(fact.value)
-                      .map((entry) => (entry.label ? `${entry.label} ${entry.value}` : entry.value))
-                      .join(" · ")
-                  : fact.value;
+        <div className="flex min-w-0 flex-col p-5">
+          <h3
+            ref={headingRef}
+            tabIndex={-1}
+            className={`font-display leading-tight text-foreground ${
+              showImage ? "text-[28px]" : "text-4xl sm:text-5xl"
+            }`}
+          >
+            {card.name}
+          </h3>
+          <p
+            data-testid="menu-price"
+            className={`mt-1 font-display tabular-nums text-accent ${
+              showImage ? "text-2xl" : "text-3xl sm:text-4xl"
+            }`}
+          >
+            {won(totalPrice)}원
+          </p>
 
-              return (
-                <div
-                  key={`${card.name}-${fact.label}`}
-                  className="flex items-center justify-between gap-4 border-b border-dashed border-line py-2"
+          {card.recommendationReason ? (
+            <p className="mt-3 text-[15px] font-medium leading-6 text-foreground">
+              {card.recommendationReason}
+            </p>
+          ) : null}
+
+          {summary ? (
+            <div className="mt-2 space-y-1.5 text-sm leading-6 text-muted">
+              <p style={clamp(3)}>{summary}</p>
+              {notes.map((note, index) => (
+                <p key={`${card.name}-note-${index}`} style={clamp(2)}>
+                  {note}
+                </p>
+              ))}
+              {hasExpandableDetails ? (
+                <button
+                  type="button"
+                  className="text-[13px] font-bold text-foreground underline underline-offset-4"
+                  onClick={() => setDetailsExpanded((current) => !current)}
+                  aria-expanded={detailsExpanded}
                 >
-                  <dt className="shrink-0 text-muted">{fact.label}</dt>
-                  <dd className="text-right font-medium text-foreground">
-                    {isOptions ? (
-                      <button
-                        type="button"
-                        className="h-8 rounded-md border border-foreground px-2.5 text-[13px] font-bold transition-colors hover:bg-foreground hover:text-white"
-                        onClick={() => setOptionsOpen(true)}
-                      >
-                        {selectionDetails.count > 0
-                          ? selectionDetails.addPrice > 0
-                            ? `${selectionDetails.count}개 선택 · +${won(selectionDetails.addPrice)}원`
-                            : `${selectionDetails.count}개 선택`
-                          : "옵션 고르기"}
-                      </button>
-                    ) : (
-                      value
-                    )}
-                  </dd>
-                </div>
-              );
-            })}
-            {allergy ? (
-              <div className="flex justify-between gap-4 border-b border-dashed border-line py-2">
-                <dt className="shrink-0 text-muted">알레르기</dt>
-                <dd className="text-right font-medium text-foreground">{allergy}</dd>
-              </div>
-            ) : null}
-          </dl>
-        ) : null}
+                  {detailsExpanded ? "접기" : "더보기"}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
 
-        <div className="mt-4 space-y-2">
-          <div className="grid grid-cols-2 rounded-lg bg-surface p-1" role="group" aria-label="주문 방식">
-            {[
-              ["delivery", "배달"],
-              ["pickup", "포장"],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={orderType === value}
-                className={[
-                  "h-9 rounded-md text-sm font-bold transition-colors",
-                  orderType === value ? "bg-white text-foreground shadow-sm" : "text-muted",
-                ].join(" ")}
-                onClick={() => setOrderType(value as OrderType)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          {listFacts.length > 0 || allergy ? (
+            <dl className="mt-4 border-t border-dashed border-line text-sm">
+              {listFacts.map((fact) => {
+                const isOptions = fact.label === "옵션" && optionGroups.length > 0;
+                const value =
+                  fact.label === "영양"
+                    ? getFactEntries(fact.value)
+                        .map((entry) =>
+                          entry.label ? `${entry.label} ${entry.value}` : entry.value,
+                        )
+                        .join(", ")
+                    : fact.value;
+
+                return (
+                  <div
+                    key={`${card.name}-${fact.label}`}
+                    className="flex items-center justify-between gap-4 border-b border-dashed border-line py-2"
+                  >
+                    <dt className="shrink-0 text-muted">{fact.label}</dt>
+                    <dd className="text-right font-medium text-foreground">
+                      {isOptions ? (
+                        <button
+                          type="button"
+                          className="h-8 rounded-lg border border-foreground px-2.5 text-[13px] font-bold transition-colors hover:bg-foreground hover:text-white"
+                          onClick={() => setOptionsOpen(true)}
+                        >
+                          {selectionDetails.count > 0
+                            ? selectionDetails.addPrice > 0
+                              ? `${selectionDetails.count}개 선택, +${won(selectionDetails.addPrice)}원`
+                              : `${selectionDetails.count}개 선택`
+                            : "옵션 고르기"}
+                        </button>
+                      ) : (
+                        value
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
+              {allergy ? (
+                <div className="flex justify-between gap-4 border-b border-dashed border-line py-2">
+                  <dt className="shrink-0 text-muted">알레르기</dt>
+                  <dd className="text-right font-medium text-foreground">{allergy}</dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : null}
+
           <button
             type="button"
-            className="h-11 w-full rounded-lg bg-accent text-[15px] font-bold text-white transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-5 h-12 w-full rounded-lg bg-accent text-base font-bold text-white transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
             disabled={isLoading}
-            onClick={handleOrderSelected}
+            onClick={handleAddToCart}
           >
-            {formattedPrice}원 주문 준비
+            {won(totalPrice)}원 장바구니에 담기
           </button>
         </div>
-      </div>
-    </article>
-    {optionsOpen ? (
-      <OptionSelectorModal
-        basePrice={card.price}
-        groups={optionGroups}
-        menuName={card.name}
-        onClose={() => setOptionsOpen(false)}
-        onSelectionChange={setSelectedOptions}
-        selection={selectedOptions}
-      />
-    ) : null}
+      </article>
+      {optionsOpen ? (
+        <OptionSelectorModal
+          basePrice={card.price}
+          groups={optionGroups}
+          menuName={card.name}
+          onClose={() => setOptionsOpen(false)}
+          onSelectionChange={setSelectedOptions}
+          selection={selectedOptions}
+        />
+      ) : null}
     </>
+  );
+}
+
+interface MenuRowProps {
+  card: MenuCardType;
+  onSelect: () => void;
+}
+
+/** 전단지 메뉴판의 한 줄. 누르면 큰 자리로 올라간다 */
+export function MenuRow({ card, onSelect }: MenuRowProps) {
+  return (
+    <button
+      type="button"
+      data-testid="menu-other"
+      onClick={onSelect}
+      className="group flex w-full items-baseline justify-between gap-4 border-b border-dashed border-line py-3 text-left"
+    >
+      <span className="min-w-0">
+        <span className="block font-display text-lg leading-snug text-foreground group-hover:underline group-hover:underline-offset-4">
+          {card.name}
+        </span>
+        {card.recommendationReason ? (
+          <span className="mt-0.5 block truncate text-sm text-muted">
+            {card.recommendationReason}
+          </span>
+        ) : null}
+      </span>
+      <span
+        data-testid="menu-price"
+        className="shrink-0 font-display text-lg tabular-nums text-foreground"
+      >
+        {won(card.price)}원
+      </span>
+    </button>
   );
 }

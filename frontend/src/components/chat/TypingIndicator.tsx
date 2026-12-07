@@ -11,15 +11,18 @@ const INTENT_LABEL: Record<string, string> = {
 
 interface TypingIndicatorProps {
   intent?: string | null;
+  /** 주어지면 intent 대신 이 문구를 보인다 */
+  label?: string;
 }
 
-export function TypingIndicator({ intent }: TypingIndicatorProps) {
-  const label = intent ? (INTENT_LABEL[intent] ?? "답변 준비 중") : null;
+export function TypingIndicator({ intent, label: override }: TypingIndicatorProps) {
+  const label =
+    override ?? (intent ? (INTENT_LABEL[intent] ?? "답변 준비 중") : null);
 
   return (
     <div className="flex items-start gap-3" role="status">
       <AssistantAvatar />
-      <div className="flex h-11 items-center gap-3 rounded-2xl rounded-tl-md bg-surface px-4">
+      <div className="flex h-11 items-center gap-3 rounded-xl bg-surface px-4">
         <span className="flex items-center gap-1" aria-hidden="true">
           {[0, 160, 320].map((delay) => (
             <span
