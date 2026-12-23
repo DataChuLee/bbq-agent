@@ -9,5 +9,6 @@
 - [x] 사용하지 않는 `KnowledgeStatusOut`, `ErrorDetail`, `ErrorResponse` 스키마 제거
 
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
+- [x] `manual_checkpoint.py`를 `ordering/`으로 이동
 
 ## 미완료

@@ -14,6 +14,7 @@
 | `search_cs.py` | 사용 중 | CS 검색 LangGraph tool 어댑터 |
 | `cs_retrieval.py` | 사용 중 | FAISS + BM25 EnsembleRetriever 기반 CS 검색 서비스. `CsCategoryClassifier`는 실험용(서비스 미사용) |
 | `retrieval_cache.py` | 사용 중 | Redis 기반 retriever 결과 캐시 |
+| `prepare_bbq_order.py` | 사용 중 | 주문 준비 LangGraph tool. 프로세스 실행은 `ordering/runner.py`에 맡긴다 |
 | `final_answer.py` | 사용 중 | 메뉴 카드 응답 포맷 helper (`graph/graph.py`에서 사용) |
 
 ## 로컬 계약

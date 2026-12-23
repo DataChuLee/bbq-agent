@@ -17,7 +17,7 @@
 - `AgentState`는 최소 `messages`, `intent`, `response`, `menu_results`, `cs_results`를 유지한다.
 - `messages`는 LangChain `BaseMessage` 목록으로 유지한다. 문자열이나 임의 dict로 바꾸지 않는다.
 - `menu_results`, `cs_results`는 `{query: results}` 형태의 세션 캐시다.
-- 각 노드는 최종적으로 `response: dict`를 남겨야 하며, 최종 타입은 `text`, `clarification`, `menu_cards` 중 하나여야 한다.
+- 각 노드는 최종적으로 `response: dict`를 남겨야 하며, 최종 타입은 `text`, `clarification`, `menu_cards`, `order_status` 중 하나여야 한다.
 - `_extract_response()`는 우선 `ToolMessage`의 typed JSON을 읽고, 없으면 마지막 일반 `AIMessage`를 `text` 응답으로 변환한다.
 - `route_intent()`는 `menu_agent`, `menu_followup`, `cs_agent`, `fallback`만 반환한다.
 - 의도 분류는 `graph/intent.py`의 `classify_intent()` 하나로 한다(규칙 → LLM). 메뉴 규칙은 "추천"·"메뉴" 같은 요청어가 있을 때만 확정한다. "치킨"·"순살"은 불만 글에도 흔해서다.

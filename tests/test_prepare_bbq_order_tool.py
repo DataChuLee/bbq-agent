@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 
 class PrepareBbqOrderToolTests(unittest.TestCase):
-    @patch("tools.prepare_bbq_order.Path.exists", return_value=True)
-    @patch("tools.prepare_bbq_order._run_browser_runner_command")
+    @patch("pathlib.Path.exists", return_value=True)
+    @patch("tools.prepare_bbq_order.run_browser_command")
     def test_prepare_bbq_order_invokes_browser_runner_with_order_task(
         self, mock_run, _mock_exists
     ) -> None:
@@ -90,8 +90,8 @@ class PrepareBbqOrderToolTests(unittest.TestCase):
         self.assertIn("If an option is unavailable or ambiguous", resume_task)
         self.assertIn("Do not submit payment", resume_task)
 
-    @patch("tools.prepare_bbq_order.Path.exists", return_value=True)
-    @patch("tools.prepare_bbq_order._run_browser_runner_command")
+    @patch("pathlib.Path.exists", return_value=True)
+    @patch("tools.prepare_bbq_order.run_browser_command")
     def test_prepare_bbq_order_parses_last_json_from_noisy_runner_stdout(
         self, mock_run, _mock_exists
     ) -> None:
@@ -123,8 +123,8 @@ class PrepareBbqOrderToolTests(unittest.TestCase):
             payload["message"], "Golden Olive Chicken이 장바구니에 담겼어요."
         )
 
-    @patch("tools.prepare_bbq_order.Path.exists", return_value=True)
-    @patch("tools.prepare_bbq_order._run_browser_runner_command")
+    @patch("pathlib.Path.exists", return_value=True)
+    @patch("tools.prepare_bbq_order.run_browser_command")
     def test_prepare_bbq_order_includes_option_details_in_resume_task(
         self, mock_run, _mock_exists
     ) -> None:
