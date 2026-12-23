@@ -52,7 +52,7 @@
 - 반환 JSON 키 변경: `graph/_extract_response()` 또는 후속 포맷팅 로직 영향
 
 ## 검증 방법
-- `python test_graph.py`
+- `python -m scripts.smoke_graph`
 - 메뉴 검색 규칙을 바꿨다면 메뉴 질의 1건 직접 확인
 - CS 검색 규칙을 바꿨다면 CS 질의 1건 직접 확인
 - 인덱스 의존 경로/스키마를 바꿨다면 관련 인덱스를 재빌드한 뒤 다시 확인

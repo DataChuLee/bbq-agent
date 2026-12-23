@@ -19,7 +19,7 @@
 - [x] API 반환 근거 기반 LLM-as-a-judge 답변 근거 일치율 측정 추가
 - [x] CS retriever 가중치 및 전처리 ablation 도구 추가
 - [x] 규칙 기반 intent 라우팅 평가 도구 추가
-- [ ] CI에서 외부 API 없이 실행 가능한 벤치마크 메트릭 테스트 고정
+- [x] CI에서 외부 API 없이 실행 가능한 벤치마크 메트릭 테스트 고정 (`tests/`로 이동)
 - [ ] LLM provider 연결 오류를 해결한 뒤 SSE 성공률과 TTFT를 재측정
 - [x] 중첩된 benchmark 실행 결과를 Git에서 제외
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)

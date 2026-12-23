@@ -17,7 +17,7 @@ AI-Native 개발 하네스 (원본: 바탕화면 `claude code setting`). 프로�
 
 ## 게이트 (훅이 강제)
 - 응답 종료 시 `.py`가 바뀌었으면: pytest(`tests`, `.claude/hooks/`가 바뀌면 훅 테스트도) + 바뀐 파일 ruff·mypy + 바뀐 코드 폴더의 `TODO.md` 갱신 검사. 실패하면 최대 2회 되돌리고 3번째에 멈춤
-- 게이트는 루트 `CLAUDE.md`의 `python test_graph.py`(LLM 호출)를 대신하지 않는다. `graph/`·`tools/` 변경 후에는 직접 실행
+- 게이트는 루트 `CLAUDE.md`의 `python -m scripts.smoke_graph`(LLM 호출)를 대신하지 않는다. `graph/`·`tools/` 변경 후에는 직접 실행
 - 커밋 시: reviewer가 승인한 코드와 지금 코드가 같아야 함
 - 상태·로그: `.claude/state/` (gate.json, review.json, gate-log.jsonl) · 요약 `python .claude/hooks/observe.py`
 

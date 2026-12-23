@@ -2,8 +2,8 @@
 Manual CLI for testing tools.prepare_bbq_order directly.
 
 Examples:
-    venv\\Scripts\\python.exe test_prepare_bbq_order.py --menu "황금올리브"
-    venv\\Scripts\\python.exe test_prepare_bbq_order.py --menu "황금올리브" --option "콜라 1.25L" --order-type delivery
+    venv\\Scripts\\python.exe -m scripts.prepare_order --menu "황금올리브"
+    venv\\Scripts\\python.exe -m scripts.prepare_order --menu "황금올리브" --option "콜라 1.25L" --order-type delivery
 """
 
 from __future__ import annotations

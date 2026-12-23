@@ -191,7 +191,11 @@ pytest
 ├── graph/               # LangGraph state graph and agent nodes
 ├── tools/               # Menu search, CS search, order preparation tools
 ├── browser/             # BBQ 웹사이트 주문 준비 자동화 관련 코드
+├── vectorstore/         # 검색 인덱스 빌드
+├── scripts/             # 수동 실행 도구 (그래프 대화, 주문 준비)
 ├── tests/               # pytest 테스트
+├── eval/                # 답변·검색 품질 평가
+├── benchmarks/          # 지연·비용 측정
 ├── docs/                # API 문서 및 설계 문서
 ├── frontend/            # Next.js chat UI
 ├── main.py              # FastAPI entrypoint

@@ -2,8 +2,8 @@
 Small manual test client for the BBQ LangGraph app.
 
 Examples:
-    venv\\Scripts\\python.exe test_graph.py
-    venv\\Scripts\\python.exe test_graph.py --order-smoke
+    venv\\Scripts\\python.exe -m scripts.smoke_graph
+    venv\\Scripts\\python.exe -m scripts.smoke_graph --order-smoke
 """
 
 from __future__ import annotations
