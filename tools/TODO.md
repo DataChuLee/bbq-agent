@@ -18,5 +18,6 @@
 
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
 - [x] `tools/search_menu.py`의 재노출 import는 graph·tests가 쓰므로 F401 예외로 유지
+- [x] 그래프에 연결되지 않은 `ask_clarification.py` 제거
 
 ## 미완료

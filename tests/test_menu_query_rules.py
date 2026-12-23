@@ -79,3 +79,10 @@ def test_build_relaxed_filter_candidates_drops_risky_filters_in_order() -> None:
         {"spiciness": {"$eq": "매움"}},
         {},
     ]
+
+
+def test_build_relaxed_filter_candidates_handles_single_filter() -> None:
+    assert build_relaxed_filter_candidates({"category": {"$eq": "신메뉴"}}) == [
+        {"category": {"$eq": "신메뉴"}},
+        {},
+    ]
