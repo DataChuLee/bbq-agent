@@ -22,5 +22,6 @@
 - [x] `conftest.py`로 `OPENAI_API_KEY` 없을 때 테스트용 placeholder 지정 (`docs/specs/test-openai-key-default.md`)
 - [x] `qa_evidence` 테스트 이식 (단위 2개 파일 기본 실행, 브라우저 2개 파일은 `browser` 마커로 기본 제외)
 - [x] 담기 버튼 자동 메시지가 백엔드 담기 규칙에 걸리는지 검증 (`test_order_message_marker.py`, 예시는 `frontend/e2e/fixtures/order-messages.json`과 공유, `docs/specs/chat-redesign.md`)
+- [x] CS 전처리 테스트를 `test_cs_query_rules.py`로 옮겨 eval 복사본을 거치지 않고 `tools/cs_query_rules.py`를 직접 import
 
 ## 미완료
