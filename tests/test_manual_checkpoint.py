@@ -1,8 +1,10 @@
 import inspect
 import json
+import subprocess
 import threading
 import time
 import unittest
+from unittest.mock import MagicMock
 
 
 class ManualCheckpointBrokerTests(unittest.TestCase):
@@ -49,6 +51,20 @@ class PrepareBbqOrderCheckpointTests(unittest.TestCase):
         default = inspect.signature(run_browser_command).parameters["broker"].default
         self.assertIs(default, sessions.manual_checkpoint_broker)
         self.assertIs(default, response.manual_checkpoint_broker)
+
+    def test_runner_kills_process_when_timeout_expires(self) -> None:
+        from ordering.runner import PROJECT_ROOT, run_browser_command
+
+        process = MagicMock()
+        process.stdout.readline.return_value = ""
+        process.stderr.readline.return_value = ""
+        process.wait.side_effect = subprocess.TimeoutExpired("runner", 1)
+
+        with self.assertRaises(subprocess.TimeoutExpired):
+            run_browser_command(
+                ["runner"], PROJECT_ROOT, {}, 1, "", "", lambda *_, **__: process
+            )
+        process.kill.assert_called_once_with()
 
     def test_runner_publishes_manual_checkpoint_and_resumes_stdin(self) -> None:
         from ordering.manual_checkpoint import ManualCheckpointBroker

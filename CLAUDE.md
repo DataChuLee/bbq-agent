@@ -10,7 +10,7 @@
 - `api/`: HTTP 레이어 — 스키마, 예외, 의존성, 서비스, 라우터, SSE 어댑터.
 - `graph/`: LangGraph 상태, 의도 분기, 에이전트 실행 흐름 제어.
 - `tools/`: 메뉴 검색, CS 검색 등 그래프가 호출하는 도구 구현.
-- `ordering/`: 주문 준비 구현 — 사용자 확인 대기, 브라우저 프로세스 실행.
+- `ordering/`: 주문 준비 구현 — 지시문 생성, 브라우저 프로세스 실행, 사용자 확인 대기, 결과 해석.
 - `vectorstore/`: 메뉴/CS 원천 데이터를 검색 인덱스로 빌드.
 - `browser/`: BBQ 사이트 주문 준비 자동화. 별도 가상환경(`browser/.venv`)의 프로세스로 실행된다.
 - `scripts/`: 사람이 직접 실행하는 수동 확인 도구. pytest 테스트는 `tests/`에만 둔다.
@@ -41,7 +41,7 @@
 | `api/` | HTTP 계약, 요청/응답 직렬화, 서비스 조합 | 그래프 로직, 인덱스 빌드, LangChain 직접 호출 |
 | `graph/` | 상태 정의, 의도 분기, 에이전트 orchestration, 검색 캐시 연결 | 검색 구현, 인덱스 빌드, UI 포맷 |
 | `tools/` | 개별 tool 입출력 계약, retriever 호출, 결과 JSON 구성 | 세션 관리, 라우팅, 프론트 렌더링 |
-| `ordering/` | 사용자 확인 대기·재개, `browser/` 실행기 호출 | 세션 관리, LangGraph 도구 정의 |
+| `ordering/` | 지시문 생성, `browser/` 실행기 호출, 사용자 확인 대기·재개, 결과 해석 | 세션 관리, LangGraph 도구 정의 |
 | `vectorstore/` | 원천 데이터 로드, 문서/메타데이터 생성, 인덱스 산출물 저장 | 요청 처리, 실시간 API 응답 |
 | `frontend/` | 채팅 UI, Route Handler, 프론트 타입 변환 | 백엔드 검색 규칙, 인덱스 생성 |
 
