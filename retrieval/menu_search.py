@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Sequence
 from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
@@ -17,23 +16,22 @@ from langchain_chroma import Chroma
 from langchain_community.query_constructors.chroma import ChromaTranslator
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
-from tools.menu_query_rules import (
+from retrieval.cache import RedisRetrieverCache
+from retrieval.menu_query_rules import (
     build_relaxed_filter_candidates,
     extract_excluded_terms,
     extract_rule_based_filters,
 )
-from tools.recommendation_criteria import (
+from retrieval.recommendation_criteria import (
     build_criteria_retrieval_query,
     detect_recommendation_criteria,
     filter_items_by_recommendation_profile,
     rerank_menu_items,
 )
-from tools.retrieval_cache import RedisRetrieverCache
+from vectorstore.paths import CHROMA_PATH, MENU_COLLECTION_NAME
 
 load_dotenv()
 
-CHROMA_PATH = Path(__file__).parent.parent / "vectorstore" / "chroma_db"
-COLLECTION_NAME = "bbq_menu"
 TOP_K = 5
 CRITERIA_TOP_K = 12
 FOLLOWUP_TOP_K = 12
@@ -370,7 +368,7 @@ def _apply_post_retrieval_filters(
 def build_self_query_retriever() -> SelfQueryRetriever:
     embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
     vectorstore = Chroma(
-        collection_name=COLLECTION_NAME,
+        collection_name=MENU_COLLECTION_NAME,
         embedding_function=embeddings,
         persist_directory=str(CHROMA_PATH),
     )
@@ -385,7 +383,7 @@ def build_self_query_retriever() -> SelfQueryRetriever:
     query_constructor = prompt | llm | output_parser
 
     return SelfQueryRetriever(
-        query_constructor=query_constructor,
+        query_constructor=query_constructor,  # type: ignore[call-arg]
         vectorstore=vectorstore,
         structured_query_translator=ChromaTranslator(),
         search_kwargs={"k": TOP_K},
@@ -424,7 +422,7 @@ class MenuSearchService:
         # 제외 조건으로 결과가 줄어드므로 넉넉히 가져온 뒤 k개로 자른다.
         fetch_k = k * 3 if excluded else k
         cache_key = {"query": query, "k": fetch_k}
-        docs = None
+        docs: Sequence[Any] | None = None
         if use_cache and self._redis_cache:
             docs = self._redis_cache.get_documents(cache_key)
         if docs is None:

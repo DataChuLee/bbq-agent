@@ -186,17 +186,17 @@ class ProductFamilyMetadataTests(unittest.TestCase):
 
 class QueryFamilyInferenceTests(unittest.TestCase):
     def test_infer_requested_family_treats_chicken_as_chicken(self):
-        from tools.search_menu import infer_requested_family
+        from retrieval.menu_search import infer_requested_family
 
         self.assertEqual(infer_requested_family("매운 치킨 추천해줘"), "chicken")
 
     def test_infer_requested_family_treats_chicken_burger_as_burger_pizza(self):
-        from tools.search_menu import infer_requested_family
+        from retrieval.menu_search import infer_requested_family
 
         self.assertEqual(infer_requested_family("치킨버거 추천해줘"), "burger_pizza")
 
     def test_infer_requested_family_returns_none_for_generic_recommendation(self):
-        from tools.search_menu import infer_requested_family
+        from retrieval.menu_search import infer_requested_family
 
         self.assertIsNone(infer_requested_family("맛있는 메뉴 추천해줘"))
 
@@ -276,10 +276,10 @@ class SearchMenuRetrievalRoutingTests(unittest.TestCase):
         patcher.start()
 
     @patch(
-        "tools.search_menu.rerank_menu_items",
+        "retrieval.menu_search.rerank_menu_items",
         side_effect=lambda _query, results: results,
     )
-    @patch("tools.search_menu.detect_recommendation_criteria", return_value=None)
+    @patch("retrieval.menu_search.detect_recommendation_criteria", return_value=None)
     @patch("tools.search_menu._get_retriever")
     def test_simple_family_query_uses_rule_filter_fast_path(
         self,
@@ -309,10 +309,10 @@ class SearchMenuRetrievalRoutingTests(unittest.TestCase):
         )
 
     @patch(
-        "tools.search_menu.rerank_menu_items",
+        "retrieval.menu_search.rerank_menu_items",
         side_effect=lambda _query, results: results,
     )
-    @patch("tools.search_menu.detect_recommendation_criteria", return_value=None)
+    @patch("retrieval.menu_search.detect_recommendation_criteria", return_value=None)
     @patch("tools.search_menu._get_retriever")
     def test_single_spiciness_query_uses_rule_filter(
         self,
@@ -349,10 +349,10 @@ class SearchMenuRetrievalRoutingTests(unittest.TestCase):
         )
 
     @patch(
-        "tools.search_menu.rerank_menu_items",
+        "retrieval.menu_search.rerank_menu_items",
         side_effect=lambda _query, results: results,
     )
-    @patch("tools.search_menu.detect_recommendation_criteria", return_value=None)
+    @patch("retrieval.menu_search.detect_recommendation_criteria", return_value=None)
     @patch("tools.search_menu._get_retriever")
     def test_price_query_uses_rule_filter(
         self,
@@ -389,10 +389,10 @@ class SearchMenuRetrievalRoutingTests(unittest.TestCase):
         )
 
     @patch(
-        "tools.search_menu.rerank_menu_items",
+        "retrieval.menu_search.rerank_menu_items",
         side_effect=lambda _query, results: results,
     )
-    @patch("tools.search_menu.detect_recommendation_criteria", return_value=None)
+    @patch("retrieval.menu_search.detect_recommendation_criteria", return_value=None)
     @patch("tools.search_menu._get_retriever")
     def test_fast_path_falls_back_to_self_query_when_family_filter_removes_results(
         self,
@@ -426,10 +426,10 @@ class SearchMenuRetrievalRoutingTests(unittest.TestCase):
         )
 
     @patch(
-        "tools.search_menu.rerank_menu_items",
+        "retrieval.menu_search.rerank_menu_items",
         side_effect=lambda _query, results: results,
     )
-    @patch("tools.search_menu.detect_recommendation_criteria", return_value=None)
+    @patch("retrieval.menu_search.detect_recommendation_criteria", return_value=None)
     @patch("tools.search_menu._get_retriever")
     def test_structured_query_does_not_retry_self_query_when_empty(
         self,

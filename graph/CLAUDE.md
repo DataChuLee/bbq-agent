@@ -9,16 +9,21 @@
 ## 주요 엔트리포인트
 | 파일 | 역할 |
 |---|---|
-| `state.py` | 그래프 전체가 공유하는 `AgentState` 정의 |
-| `graph.py` | classifier, agent node, fallback node, routing, compiled graph |
+| `state.py` | 그래프 전체가 공유하는 `AgentState`, CS·주문 에이전트용 `ReActState` 정의 |
+| `graph.py` | 노드 연결, 라우팅 함수, compiled graph |
+| `nodes/` | 노드 구현: `classifier`, `menu`(첫 검색·후속 추천), `cs`, `order`, `fallback` |
+| `order_resolution.py` | 대화와 메뉴 검색 결과에서 주문할 메뉴·옵션 찾기 |
+| `messages.py` | 고객 발화와 최종 응답 추출 helper |
+| `prompts.py` | CS·주문·fallback 시스템 프롬프트 |
 | `intent.py` | 휴리스틱 intent 분류, 주문/메뉴 follow-up 감지, LLM 분류 prompt 생성 |
 
 ## 로컬 계약
 - `AgentState`는 최소 `messages`, `intent`, `response`, `menu_results`, `cs_results`를 유지한다.
 - `messages`는 LangChain `BaseMessage` 목록으로 유지한다. 문자열이나 임의 dict로 바꾸지 않는다.
 - `menu_results`, `cs_results`는 `{query: results}` 형태의 세션 캐시다.
+- 노드는 LLM 클라이언트를 import 시점에 만든다. 환경변수 로드는 `nodes/__init__.py`가 먼저 한다.
 - 각 노드는 최종적으로 `response: dict`를 남겨야 하며, 최종 타입은 `text`, `clarification`, `menu_cards`, `order_status` 중 하나여야 한다.
-- `_extract_response()`는 우선 `ToolMessage`의 typed JSON을 읽고, 없으면 마지막 일반 `AIMessage`를 `text` 응답으로 변환한다.
+- `messages.py`의 `extract_response()`는 우선 `ToolMessage`의 typed JSON을 읽고, 없으면 마지막 일반 `AIMessage`를 `text` 응답으로 변환한다.
 - `route_intent()`는 `menu_agent`, `menu_followup`, `cs_agent`, `fallback`만 반환한다.
 - 의도 분류는 `graph/intent.py`의 `classify_intent()` 하나로 한다(규칙 → LLM). 메뉴 규칙은 "추천"·"메뉴" 같은 요청어가 있을 때만 확정한다. "치킨"·"순살"은 불만 글에도 흔해서다.
 - 조각 수·순살 비율·매장 식사 가격은 답이 CS 데이터에 있으므로 `cs`다. 가맹·채용·영업시간·이벤트는 데이터가 없어 `unknown`이다. 분류 규칙이나 프롬프트를 바꾸면 `eval.run_intent_golden --split dev`로 다시 잰다.

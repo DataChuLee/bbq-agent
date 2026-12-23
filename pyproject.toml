@@ -8,10 +8,6 @@ target-version = "py311"
 select = ["E", "F", "I"]
 ignore = ["E501"]  # 줄 길이는 ruff format이 관리. 한글 문자열은 2칸으로 세어 오탐
 
-[tool.ruff.lint.per-file-ignores]
-# graph/·tests가 이 모듈을 거쳐 import·patch하는 이름들이라 "미사용"이어도 지우면 안 된다
-"tools/search_menu.py" = ["F401"]
-
 [tool.pytest.ini_options]
 # .claude/ 는 점 폴더라 pytest 기본 탐색에서 빠지므로 명시
 testpaths = ["tests", ".claude/hooks", ".github/scripts"]
@@ -43,7 +39,6 @@ module = [
     "benchmarks.run_sse_latency",
     "eval.run_cs_grounding",
     "eval.score_cs_judge_calibration",
-    "graph.graph",
     "graph.intent",
     "main",
     "scripts.prepare_order",
@@ -64,7 +59,6 @@ module = [
     "tests.test_selected_order_session",
     "tests.test_sse_error_stream",
     "tests.test_streaming_manual_checkpoint",
-    "tools.menu_retrieval",
     "vectorstore.build_menu_index",
 ]
 ignore_errors = true

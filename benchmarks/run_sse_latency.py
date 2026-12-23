@@ -93,7 +93,7 @@ def _measure_stream(
 
 
 def _build_menu_cache_resetter() -> Callable[[], None]:
-    from tools.retrieval_cache import build_redis_cache
+    from retrieval.cache import build_redis_cache
     from tools.search_cs import CS_REDIS_NAMESPACE, CS_REDIS_TTL
     from tools.search_menu import MENU_REDIS_NAMESPACE, MENU_REDIS_TTL
 

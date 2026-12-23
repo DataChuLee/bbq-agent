@@ -55,8 +55,8 @@ def load_cases(split: str) -> list[dict]:
 
 
 async def _classify_all(cases: list[dict]) -> list[dict]:
-    from graph.graph import _classifier_llm
     from graph.intent import classify_intent
+    from graph.nodes.classifier import _classifier_llm
 
     semaphore = asyncio.Semaphore(8)
 

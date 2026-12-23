@@ -1,4 +1,4 @@
-from tools.cs_query_rules import preprocess_cs_query
+from retrieval.cs_query_rules import preprocess_cs_query
 
 
 def test_preprocess_cs_query_keeps_gift_certificate_distinct_from_gifticon() -> None:

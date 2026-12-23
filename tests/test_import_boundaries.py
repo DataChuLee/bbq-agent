@@ -6,12 +6,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 # 한계: 상대 import와 importlib 같은 동적 import는 검사하지 못한다
-# 폴더별로 import하면 안 되는 상위 계층. 의존 방향은 api → graph → tools → ordering 이다
+# 폴더별로 import하면 안 되는 상위 계층. 의존 방향은 api → graph → tools → ordering·retrieval → vectorstore(경로) 이다
 FORBIDDEN = {
     "graph": {"api"},
     "tools": {"api", "graph"},
-    "ordering": {"api", "graph", "tools", "browser"},
-    "vectorstore": {"api", "graph", "tools", "ordering"},
+    "ordering": {"api", "graph", "tools", "retrieval", "browser"},
+    "retrieval": {"api", "graph", "tools", "ordering"},
+    "vectorstore": {"api", "graph", "tools", "ordering", "retrieval"},
 }
 
 

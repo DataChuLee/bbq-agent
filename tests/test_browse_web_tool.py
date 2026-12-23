@@ -65,12 +65,12 @@ class BrowserGraphRoutingTests(unittest.TestCase):
         )
 
     def test_order_agent_tools_include_prepare_bbq_order(self) -> None:
-        from graph.graph import _order_tools
+        from graph.nodes.order import _order_tools
 
         self.assertIn("prepare_bbq_order", [tool.name for tool in _order_tools])
 
     def test_cs_agent_tools_do_not_include_browser_use(self) -> None:
-        from graph.graph import _cs_tools
+        from graph.nodes.cs import _cs_tools
 
         self.assertNotIn("prepare_bbq_order", [tool.name for tool in _cs_tools])
 

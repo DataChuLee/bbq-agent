@@ -32,7 +32,7 @@ def test_heuristic_classify_defers_general_conversation_to_llm() -> None:
 
 
 def test_intent_classifier_routes_general_conversation_to_unknown() -> None:
-    from graph import graph as graph_module
+    from graph.nodes import classifier as classifier_module
 
     classifier = SimpleNamespace(
         ainvoke=AsyncMock(return_value=SimpleNamespace(content="unknown"))
@@ -46,8 +46,8 @@ def test_intent_classifier_routes_general_conversation_to_unknown() -> None:
         "selected_order": None,
     }
 
-    with patch.object(graph_module, "_classifier_llm", classifier):
-        result = asyncio.run(graph_module.intent_classifier_node(state))
+    with patch.object(classifier_module, "_classifier_llm", classifier):
+        result = asyncio.run(classifier_module.intent_classifier_node(state))
 
     classifier.ainvoke.assert_awaited_once()
     assert result == {"intent": "unknown"}

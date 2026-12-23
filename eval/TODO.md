@@ -20,6 +20,7 @@
 
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
 - [x] 서비스 코드(`tools/menu_query_rules.py`)와 동작이 달라진 복사본 `custom_rag_query_rules.py` 제거
+- [x] `retrieval/`·`graph/` 분리에 맞춰 import 경로 갱신
 
 ## 미완료
 - [x] CS 채점자 보정(주장 113개): kappa 0.618, 일치 80.5%, 불일치 22개 중 19개가 채점자가 후하게 본 경우
@@ -29,3 +30,4 @@
 - [x] 의도 라우팅 골든셋 평가 추가(CS·메뉴 골든셋 + 무관 질문 40개 블라인드 작성): test CS 재현율 68% → 99%
 - [ ] 고객 원문 전달 수정 이후의 새 test 세트 측정 (기존 test 100개는 수정 전 결과)
 - [x] 고객 안내 원문(`Data/BBQ_CS_customer.csv`, `eval/fixtures/BBQ_CS_customer_v1.csv`)을 공개 저장소 추적에서 제외. 로컬 파일은 유지, git 기록에는 남아 있음
+- [ ] `run_cs_grounding.py`의 `--system customer_classify` 선택지 정리: 분류기 코드가 없어 새로 실행하면 실패한다

@@ -9,7 +9,8 @@
 - `main.py`: FastAPI 진입점. lifespan으로 서비스 초기화, 라우터 등록.
 - `api/`: HTTP 레이어 — 스키마, 예외, 의존성, 서비스, 라우터, SSE 어댑터.
 - `graph/`: LangGraph 상태, 의도 분기, 에이전트 실행 흐름 제어.
-- `tools/`: 메뉴 검색, CS 검색 등 그래프가 호출하는 도구 구현.
+- `tools/`: 그래프가 호출하는 도구 정의 (메뉴 검색, CS 검색, 주문 준비).
+- `retrieval/`: 메뉴·CS 검색 구현 — 조건 해석, 인덱스 조회, 재정렬, 검색 캐시.
 - `ordering/`: 주문 준비 구현 — 지시문 생성, 브라우저 프로세스 실행, 사용자 확인 대기, 결과 해석.
 - `vectorstore/`: 메뉴/CS 원천 데이터를 검색 인덱스로 빌드.
 - `browser/`: BBQ 사이트 주문 준비 자동화. 별도 가상환경(`browser/.venv`)의 프로세스로 실행된다.
@@ -40,20 +41,21 @@
 |---|---|---|
 | `api/` | HTTP 계약, 요청/응답 직렬화, 서비스 조합 | 그래프 로직, 인덱스 빌드, LangChain 직접 호출 |
 | `graph/` | 상태 정의, 의도 분기, 에이전트 orchestration, 검색 캐시 연결 | 검색 구현, 인덱스 빌드, UI 포맷 |
-| `tools/` | 개별 tool 입출력 계약, retriever 호출, 결과 JSON 구성 | 세션 관리, 라우팅, 프론트 렌더링 |
+| `tools/` | 개별 tool 입출력 계약, 검색·주문 구현 호출, 결과 JSON 구성 | 세션 관리, 라우팅, 프론트 렌더링 |
+| `retrieval/` | 질의 조건 해석, 인덱스 조회, 재정렬, 검색 결과 캐시 | LangGraph 도구 정의, 인덱스 빌드 |
 | `ordering/` | 지시문 생성, `browser/` 실행기 호출, 사용자 확인 대기·재개, 결과 해석 | 세션 관리, LangGraph 도구 정의 |
 | `vectorstore/` | 원천 데이터 로드, 문서/메타데이터 생성, 인덱스 산출물 저장 | 요청 처리, 실시간 API 응답 |
 | `frontend/` | 채팅 UI, Route Handler, 프론트 타입 변환 | 백엔드 검색 규칙, 인덱스 생성 |
 
-의존 방향은 `api → graph → tools → ordering` 이다. 반대 방향 import는 `tests/test_import_boundaries.py`가 막는다.
+의존 방향은 `api → graph → tools → ordering·retrieval` 이고, 인덱스 경로는 `vectorstore/paths.py`를 함께 쓴다. 반대 방향 import는 `tests/test_import_boundaries.py`가 막는다.
 
 ## 주요 명령
 - 백엔드 가상환경 생성: `python -m venv venv && .\venv\Scripts\activate`
 - 백엔드 의존성 설치: `pip install -r requirements.txt`
 - 백엔드 실행: `uvicorn main:app --reload`
 - 그래프 확인: `python -m scripts.smoke_graph`
-- 메뉴 인덱스 재빌드: `python vectorstore\build_menu_index.py`
-- CS 인덱스 재빌드: `python vectorstore\build_cs_index.py`
+- 메뉴 인덱스 재빌드: `python -m vectorstore.build_menu_index`
+- CS 인덱스 재빌드: `python -m vectorstore.build_cs_index`
 - 프론트 의존성 설치: `cd frontend && npm install`
 - 프론트 개발 서버: `cd frontend && npm run dev`
 - 프론트 린트: `cd frontend && npm run lint`
@@ -64,7 +66,7 @@
 - 테스트·린트 도구 설정은 `pyproject.toml`에 있다. 의존성 기준은 `requirements.txt`다.
 
 ## 공통 작업 원칙
-- 백엔드 에이전트 로직은 `graph/`, `tools/`에 둔다.
+- 백엔드 에이전트 로직은 `graph/`, `tools/`, `retrieval/`, `ordering/`에 둔다.
 - UI 관련 변경은 `frontend/src/` 안에서 처리한다.
 - `CLAUDE.md`에는 작업 로그, 완료 현황판, 긴 회고를 쌓지 않는다.
 - 크로스폴더 계약을 바꾸기 전에 관련 폴더 `CLAUDE.md`를 먼저 확인한다.
@@ -98,11 +100,11 @@
 - 백엔드 최종 응답 타입은 `text`, `clarification`, `menu_cards`, `order_status`만 사용한다.
 - `api/services/`는 세션별 `messages`, `menu_results`, `cs_results`를 유지하고 `graph/`에 전달한다.
 - `graph/`의 `response`는 FastAPI 응답으로 전달되고, `frontend/src/app/api/chat/route.ts`에서 프론트엔드 `Message` 타입으로 변환된다.
-- `vectorstore/`의 메타데이터 키와 저장 경로는 `tools/search_menu.py`, `tools/search_cs.py`와 일치해야 한다.
+- `vectorstore/`의 메타데이터 키는 `retrieval/`이 읽는 키와 일치해야 한다. 저장 경로는 `vectorstore/paths.py`에만 둔다.
 - `/sessions/{id}/responses/stream`을 변경하면 `token` 이벤트와 최종 `message`·`done` 이벤트가 모두 유지되는지 확인한다.
 
 ## 검증 기준
-- `graph/`, `tools/` 변경 후: `python -m scripts.smoke_graph`
+- `graph/`, `tools/`, `retrieval/` 변경 후: `python -m scripts.smoke_graph`
 - `frontend/` 변경 후: `cd frontend && npm run lint`
 - 검색 데이터나 인덱스 로직 변경 후: 관련 인덱스 재빌드 + 메뉴 질의 1건, CS 질의 1건 수동 확인
 - 스트리밍 또는 응답 계약 변경 후: `/sessions/{id}/responses`, `/sessions/{id}/responses/stream` 둘 다 확인
