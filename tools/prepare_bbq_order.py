@@ -3,19 +3,20 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import threading
-from pathlib import Path
 from typing import Annotated, Any
 
 from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
 
-from api.services.manual_checkpoint import manual_checkpoint_broker
+from ordering.runner import (
+    BROWSER_PYTHON,
+    BROWSER_RUNNER,
+    PROJECT_ROOT,
+    build_runner_env,
+    parse_runner_output,
+    run_browser_command,
+)
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-BROWSER_DIR = PROJECT_ROOT / "browser"
-BROWSER_PYTHON = BROWSER_DIR / ".venv" / "Scripts" / "python.exe"
-BROWSER_RUNNER = BROWSER_DIR / "run_browser_task.py"
 DEFAULT_TIMEOUT_SECONDS = 300
 DEFAULT_MAX_STEPS = 20
 DEFAULT_MODEL = "gpt-4.1-mini"
@@ -33,43 +34,10 @@ POPUP_CLOSE_INSTRUCTION = (
 )
 
 
-def _build_env() -> dict[str, str]:
-    env = os.environ.copy()
-    env["PYTHONUTF8"] = "1"
-    env["BROWSER_USE_CONFIG_DIR"] = str(BROWSER_DIR / ".config" / "browseruse")
-    env["BROWSER_USE_HOME"] = str(BROWSER_DIR / ".browser-use")
-    env["PATH"] = (
-        f"{BROWSER_DIR / '.venv' / 'Scripts'}{os.pathsep}{env.get('PATH', '')}"
-    )
-    return env
-
-
 def _failure(error: str, **extra: str) -> str:
     payload: dict[str, object] = {"ok": False, "error": error, "result": ""}
     payload.update(extra)
     return json.dumps(payload, ensure_ascii=False)
-
-
-def _loads_runner_payload(stdout: str) -> dict[str, Any]:
-    try:
-        payload = json.loads(stdout)
-        if isinstance(payload, dict):
-            return payload
-    except json.JSONDecodeError:
-        pass
-
-    decoder = json.JSONDecoder()
-    for index in range(len(stdout) - 1, -1, -1):
-        if stdout[index] != "{":
-            continue
-        try:
-            payload, _end = decoder.raw_decode(stdout[index:].strip())
-        except json.JSONDecodeError:
-            continue
-        if isinstance(payload, dict):
-            return payload
-
-    raise json.JSONDecodeError("no JSON object found", stdout, 0)
 
 
 def _normalize_option_text(value: str) -> str:
@@ -161,110 +129,6 @@ def _build_order_status_payload(
         "current_url": str(runner_payload.get("current_url") or ""),
         "next_action": _next_action_for_status(status),
     }
-
-
-def _read_stream(stream, chunks: list[str]) -> None:
-    if stream is None:
-        return
-
-    while True:
-        chunk = stream.readline()
-        if not chunk:
-            break
-        chunks.append(chunk)
-
-
-def _read_stderr_and_publish_checkpoint(
-    stream,
-    chunks: list[str],
-    process,
-    session_id: str,
-    manual_checkpoint: str,
-    timeout: int,
-) -> None:
-    if stream is None:
-        return
-
-    checkpoint_sent = False
-    while True:
-        chunk = stream.readline()
-        if not chunk:
-            break
-        chunks.append(chunk)
-        if not session_id or checkpoint_sent or manual_checkpoint not in chunk:
-            continue
-
-        checkpoint_sent = True
-        checkpoint = manual_checkpoint_broker.publish(session_id, manual_checkpoint)
-        if not checkpoint.resume_event.wait(timeout=timeout):
-            manual_checkpoint_broker.clear(session_id, checkpoint.run_id)
-            process.kill()
-            return
-
-        if process.stdin is not None:
-            process.stdin.write("\n")
-            process.stdin.flush()
-
-
-def _run_browser_runner_command(
-    command: list[str],
-    cwd: Path,
-    env: dict[str, str],
-    timeout: int,
-    session_id: str,
-    manual_checkpoint: str,
-    popen_factory=subprocess.Popen,
-) -> subprocess.CompletedProcess:
-    process = popen_factory(
-        command,
-        cwd=cwd,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        stdin=subprocess.PIPE,
-        text=True,
-        encoding="utf-8",
-    )
-    stdout_chunks: list[str] = []
-    stderr_chunks: list[str] = []
-    stdout_thread = threading.Thread(
-        target=_read_stream,
-        args=(process.stdout, stdout_chunks),
-        daemon=True,
-    )
-    stderr_thread = threading.Thread(
-        target=_read_stderr_and_publish_checkpoint,
-        args=(
-            process.stderr,
-            stderr_chunks,
-            process,
-            session_id,
-            manual_checkpoint,
-            timeout,
-        ),
-        daemon=True,
-    )
-
-    stdout_thread.start()
-    stderr_thread.start()
-
-    try:
-        returncode = process.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        process.kill()
-        stdout_thread.join(timeout=1)
-        stderr_thread.join(timeout=1)
-        raise
-
-    stdout_thread.join(timeout=1)
-    stderr_thread.join(timeout=1)
-
-    return subprocess.CompletedProcess(
-        args=command,
-        returncode=returncode,
-        stdout="".join(stdout_chunks),
-        stderr="".join(stderr_chunks),
-    )
 
 
 def _build_exact_menu_warning(menu_name: str) -> str:
@@ -434,10 +298,10 @@ def prepare_bbq_order(
     command[command.index("--manual-checkpoint") + 1] = MANUAL_CHECKPOINT_MESSAGE
 
     try:
-        completed = _run_browser_runner_command(
+        completed = run_browser_command(
             command,
             cwd=PROJECT_ROOT,
-            env=_build_env(),
+            env=build_runner_env(),
             timeout=timeout,
             session_id=str(state.get("session_id") or ""),
             manual_checkpoint=MANUAL_CHECKPOINT_MESSAGE,
@@ -454,7 +318,7 @@ def prepare_bbq_order(
         )
 
     try:
-        payload = _loads_runner_payload(stdout)
+        payload = parse_runner_output(stdout)
     except json.JSONDecodeError:
         return _failure(
             "browser runner returned invalid JSON",

@@ -1,3 +1,4 @@
+import inspect
 import json
 import threading
 import time
@@ -6,7 +7,7 @@ import unittest
 
 class ManualCheckpointBrokerTests(unittest.TestCase):
     def test_publish_notifies_listener_and_resume_releases_waiter(self) -> None:
-        from api.services.manual_checkpoint import ManualCheckpointBroker
+        from ordering.manual_checkpoint import ManualCheckpointBroker
 
         broker = ManualCheckpointBroker()
         listener = broker.listen("session-1")
@@ -32,7 +33,7 @@ class ManualCheckpointBrokerTests(unittest.TestCase):
         self.assertEqual(resumed, [True])
 
     def test_resume_returns_false_when_checkpoint_is_not_active(self) -> None:
-        from api.services.manual_checkpoint import ManualCheckpointBroker
+        from ordering.manual_checkpoint import ManualCheckpointBroker
 
         broker = ManualCheckpointBroker()
 
@@ -40,13 +41,20 @@ class ManualCheckpointBrokerTests(unittest.TestCase):
 
 
 class PrepareBbqOrderCheckpointTests(unittest.TestCase):
+    def test_runner_and_api_share_same_broker(self) -> None:
+        from api.routers import sessions
+        from api.services import response
+        from ordering.runner import run_browser_command
+
+        default = inspect.signature(run_browser_command).parameters["broker"].default
+        self.assertIs(default, sessions.manual_checkpoint_broker)
+        self.assertIs(default, response.manual_checkpoint_broker)
+
     def test_runner_publishes_manual_checkpoint_and_resumes_stdin(self) -> None:
-        from api.services.manual_checkpoint import ManualCheckpointBroker
-        from tools import prepare_bbq_order as module
+        from ordering.manual_checkpoint import ManualCheckpointBroker
+        from ordering.runner import PROJECT_ROOT, run_browser_command
 
         broker = ManualCheckpointBroker()
-        original_broker = module.manual_checkpoint_broker
-        module.manual_checkpoint_broker = broker
 
         command = [
             "python",
@@ -55,40 +63,38 @@ class PrepareBbqOrderCheckpointTests(unittest.TestCase):
             "Complete login in the browser.",
         ]
 
-        try:
-            result_holder = {}
+        result_holder = {}
 
-            def run_command() -> None:
-                result_holder["completed"] = module._run_browser_runner_command(
-                    command,
-                    cwd=module.PROJECT_ROOT,
-                    env={},
-                    timeout=2,
-                    session_id="session-1",
-                    manual_checkpoint="Complete login in the browser.",
-                    popen_factory=FakeCheckpointPopen,
-                )
-
-            thread = threading.Thread(target=run_command)
-            thread.start()
-
-            listener = broker.listen("session-1")
-            event = listener.get(timeout=1)
-            self.assertEqual(event["event"], "manual_checkpoint")
-            run_id = event["checkpoint"]["run_id"]
-
-            self.assertTrue(broker.resume("session-1", run_id))
-            thread.join(timeout=1)
-
-            completed = result_holder["completed"]
-            self.assertEqual(completed.returncode, 0)
-            self.assertEqual(
-                json.loads(completed.stdout),
-                {"ok": True, "result": "Cart is ready"},
+        def run_command() -> None:
+            result_holder["completed"] = run_browser_command(
+                command,
+                cwd=PROJECT_ROOT,
+                env={},
+                timeout=2,
+                session_id="session-1",
+                manual_checkpoint="Complete login in the browser.",
+                popen_factory=FakeCheckpointPopen,
+                broker=broker,
             )
-            self.assertEqual(FakeCheckpointPopen.last_instance.stdin.writes, ["\n"])
-        finally:
-            module.manual_checkpoint_broker = original_broker
+
+        thread = threading.Thread(target=run_command)
+        thread.start()
+
+        listener = broker.listen("session-1")
+        event = listener.get(timeout=1)
+        self.assertEqual(event["event"], "manual_checkpoint")
+        run_id = event["checkpoint"]["run_id"]
+
+        self.assertTrue(broker.resume("session-1", run_id))
+        thread.join(timeout=1)
+
+        completed = result_holder["completed"]
+        self.assertEqual(completed.returncode, 0)
+        self.assertEqual(
+            json.loads(completed.stdout),
+            {"ok": True, "result": "Cart is ready"},
+        )
+        self.assertEqual(FakeCheckpointPopen.last_instance.stdin.writes, ["\n"])
 
 
 class FakeStream:

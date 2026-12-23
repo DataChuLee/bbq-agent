@@ -24,5 +24,6 @@
 - [x] 담기 버튼 자동 메시지가 백엔드 담기 규칙에 걸리는지 검증 (`test_order_message_marker.py`, 예시는 `frontend/e2e/fixtures/order-messages.json`과 공유, `docs/specs/chat-redesign.md`)
 - [x] CS 전처리 테스트를 `test_cs_query_rules.py`로 옮겨 eval 복사본을 거치지 않고 `tools/cs_query_rules.py`를 직접 import
 - [x] `benchmarks/`의 메트릭 테스트 2개를 옮겨 기본 pytest·CI에서 실행
+- [x] 하위 폴더가 상위 계층을 import하지 못하게 막는 테스트 추가 (`test_import_boundaries.py`)
 
 ## 미완료
