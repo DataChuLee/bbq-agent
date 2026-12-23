@@ -17,5 +17,5 @@
 - import 시점에 OpenAI 클라이언트를 만드는 구조 변경
 
 ## 참고
-- `load_dotenv`는 이미 있는 환경변수를 덮어쓰지 않는다. 그래서 로컬에서도 테스트는 `.env`의 실제 키 대신 placeholder를 쓴다 (실제 API 호출·비용 방지, `tests/CLAUDE.md` 로컬 계약과 일치). `python test_graph.py`는 pytest가 아니라 영향 없다.
+- `load_dotenv`는 이미 있는 환경변수를 덮어쓰지 않는다. 그래서 로컬에서도 테스트는 `.env`의 실제 키 대신 placeholder를 쓴다 (실제 API 호출·비용 방지, `tests/CLAUDE.md` 로컬 계약과 일치). `python -m scripts.smoke_graph`는 pytest가 아니라 영향 없다.
 - 앞으로 `tests/` 아래 eval 테스트는 키 값이 `"test-placeholder"`여도 '키 없음'으로 보고 건너뛰어야 한다. 실제 키는 셸 환경변수로 넣는다 (`.claude/skills/eval/SKILL.md`에 반영).

@@ -32,16 +32,16 @@
 
 ## 수정 원칙
 - `graph/`는 orchestration 전용이다. 검색 규칙, 데이터 가공, 카드 포맷팅을 이 폴더로 끌어오지 않는다.
-- 새 tool을 연결하거나 응답 타입을 추가하면 `main.py`, `frontend/src/app/api/chat/route.ts`, `frontend/src/types/chat.ts`까지 같이 본다.
-- `AgentState` 키를 바꾸면 `main.py`의 세션 저장 구조와 `test_graph.py`를 함께 수정한다.
+- 새 tool을 연결하거나 응답 타입을 추가하면 `api/services/response.py`, `api/schemas.py`, `frontend/src/app/api/chat/route.ts`, `frontend/src/types/chat.ts`까지 같이 본다.
+- `AgentState` 키를 바꾸면 `api/services/`의 세션 저장 구조와 `scripts/smoke_graph.py`를 함께 수정한다.
 - classifier 기준이나 fallback 정책을 바꿀 때는 `menu`, `menu_followup`, `cs`가 아닌 입력이 어떻게 처리되는지까지 검증한다.
 
 ## 변경 영향
-- `response` 구조 변경: `main.py`, 프론트 Route Handler, 프론트 타입/렌더러 영향
-- 캐시 구조 변경: `main.py`, `tools/search_menu.py`, `tools/search_cs.py` 영향
+- `response` 구조 변경: `api/services/response.py`, 프론트 Route Handler, 프론트 타입/렌더러 영향
+- 캐시 구조 변경: `api/services/session.py`, `api/services/response.py`, `tools/search_menu.py`, `tools/search_cs.py` 영향
 - 노드 추가/삭제: 라우팅 함수, 테스트 흐름, 스트리밍 이벤트 해석 영향
 
 ## 검증 방법
-- `python test_graph.py`
+- `python -m scripts.smoke_graph`
 - 메뉴 질의 1건과 CS 질의 1건을 실제로 호출해 응답 타입이 기대와 맞는지 확인
-- 스트리밍이나 fallback을 건드렸다면 `/chat/stream`과 unknown 입력도 함께 확인
+- 스트리밍이나 fallback을 건드렸다면 `/sessions/{id}/responses/stream`과 unknown 입력도 함께 확인

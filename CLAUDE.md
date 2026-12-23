@@ -11,7 +11,10 @@
 - `graph/`: LangGraph 상태, 의도 분기, 에이전트 실행 흐름 제어.
 - `tools/`: 메뉴 검색, CS 검색 등 그래프가 호출하는 도구 구현.
 - `vectorstore/`: 메뉴/CS 원천 데이터를 검색 인덱스로 빌드.
-- `test_graph.py`: 그래프 동작 확인용 스모크 테스트.
+- `browser/`: BBQ 사이트 주문 준비 자동화. 별도 가상환경(`browser/.venv`)의 프로세스로 실행된다.
+- `scripts/`: 사람이 직접 실행하는 수동 확인 도구. pytest 테스트는 `tests/`에만 둔다.
+- `eval/`: 답변·검색 품질 평가. `benchmarks/`: 지연·비용·검색 비교 측정.
+- `docs/specs/`: 기능 명세. `docs/archive/`: 끝난 설계·계획 기록 (현재 규칙이 아님).
 - `qa_evidence/`: 실제 브라우저로 화면 증거(PNG·검사 결과)를 촬영하는 QA 도구 (`docs/QA_EVIDENCE.md`).
 - `frontend/src/`: Next.js App Router, API 프록시, 채팅 UI, 공용 타입.
 
@@ -44,7 +47,7 @@
 - 백엔드 가상환경 생성: `python -m venv venv && .\venv\Scripts\activate`
 - 백엔드 의존성 설치: `pip install -r requirements.txt`
 - 백엔드 실행: `uvicorn main:app --reload`
-- 그래프 확인: `python test_graph.py`
+- 그래프 확인: `python -m scripts.smoke_graph`
 - 메뉴 인덱스 재빌드: `python vectorstore\build_menu_index.py`
 - CS 인덱스 재빌드: `python vectorstore\build_cs_index.py`
 - 프론트 의존성 설치: `cd frontend && npm install`
@@ -89,16 +92,16 @@
 
 ## 크로스폴더 계약
 - 백엔드 최종 응답 타입은 `text`, `clarification`, `menu_cards`만 사용한다.
-- `main.py`는 세션별 `messages`, `menu_results`, `cs_results`를 유지하고 `graph/`에 전달한다.
+- `api/services/`는 세션별 `messages`, `menu_results`, `cs_results`를 유지하고 `graph/`에 전달한다.
 - `graph/`의 `response`는 FastAPI 응답으로 전달되고, `frontend/src/app/api/chat/route.ts`에서 프론트엔드 `Message` 타입으로 변환된다.
 - `vectorstore/`의 메타데이터 키와 저장 경로는 `tools/search_menu.py`, `tools/search_cs.py`와 일치해야 한다.
-- `/chat/stream`을 변경하면 토큰 이벤트와 최종 `response` 이벤트가 모두 유지되는지 확인한다.
+- `/sessions/{id}/responses/stream`을 변경하면 `token` 이벤트와 최종 `message`·`done` 이벤트가 모두 유지되는지 확인한다.
 
 ## 검증 기준
-- `graph/`, `tools/` 변경 후: `python test_graph.py`
+- `graph/`, `tools/` 변경 후: `python -m scripts.smoke_graph`
 - `frontend/` 변경 후: `cd frontend && npm run lint`
 - 검색 데이터나 인덱스 로직 변경 후: 관련 인덱스 재빌드 + 메뉴 질의 1건, CS 질의 1건 수동 확인
-- 스트리밍 또는 응답 계약 변경 후: `/chat`, `/chat/stream` 둘 다 확인
+- 스트리밍 또는 응답 계약 변경 후: `/sessions/{id}/responses`, `/sessions/{id}/responses/stream` 둘 다 확인
 
 ## 커밋과 PR 규칙
 - 최근 히스토리처럼 짧고 직접적인 제목을 사용하되, 가능하면 변경 영역을 앞에 붙인다.
