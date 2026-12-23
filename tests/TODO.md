@@ -26,5 +26,6 @@
 - [x] `benchmarks/`의 메트릭 테스트 2개를 옮겨 기본 pytest·CI에서 실행
 - [x] 하위 폴더가 상위 계층을 import하지 못하게 막는 테스트 추가 (`test_import_boundaries.py`)
 - [x] 브라우저 실행이 시간 초과되면 프로세스를 종료하는지 검증
+- [x] 주문 상태 판정과 지시문 생성 단위 테스트 추가 (`test_ordering.py`)
 
 ## 미완료
