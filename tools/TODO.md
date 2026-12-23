@@ -20,5 +20,6 @@
 - [x] `tools/search_menu.py`의 재노출 import는 graph·tests가 쓰므로 F401 예외로 유지
 - [x] 그래프에 연결되지 않은 `ask_clarification.py` 제거
 - [x] 주문 준비의 브라우저 프로세스 실행을 `ordering/runner.py`로 분리
+- [x] `prepare_bbq_order.py`에 도구 정의와 실행 순서만 남기고 지시문·결과 해석을 `ordering/`으로 분리
 
 ## 미완료
