@@ -5,10 +5,15 @@
 /browser/.venv
 /browser/.browser-use
 /browser/.config
-/Data
+# 원본 데이터는 제외하고, 공개해도 되는 추천 기준만 추적한다
+/Data/*
+!/Data/recommendation_criteria.json
 /.worktrees
 **/__pycache__/
-/vectorstore
+# 인덱스 산출물은 제외하고, 빌드 코드와 문서만 추적한다
+/vectorstore/*
+!/vectorstore/*.py
+!/vectorstore/*.md
 
 # 로컬 에이전트 설정과 개인 작업 문서
 /.claude/settings.local.json
@@ -18,7 +23,7 @@
 /check_price.py
 *.ipynb
 
-# 테스트·평가 실행 산출물
+# 테스트·평가 실행 산출물 (results/의 기록용 결과만 골라 git add -f로 추적한다)
 /.pytest_cache/
 /benchmarks/results/
 /eval/results/
