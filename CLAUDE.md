@@ -13,7 +13,7 @@
 - `retrieval/`: 메뉴·CS 검색 구현 — 조건 해석, 인덱스 조회, 재정렬, 검색 캐시.
 - `ordering/`: 주문 준비 구현 — 지시문 생성, 브라우저 프로세스 실행, 사용자 확인 대기, 결과 해석.
 - `vectorstore/`: 메뉴/CS 원천 데이터를 검색 인덱스로 빌드.
-- `browser/`: BBQ 사이트 주문 준비 자동화. 별도 가상환경(`browser/.venv`)의 프로세스로 실행된다.
+- `browser/`: BBQ 사이트 주문 준비 자동화. 별도 프로세스로 실행되며, 실행 방식은 `ordering/CLAUDE.md`를 따른다.
 - `scripts/`: 사람이 직접 실행하는 수동 확인 도구. pytest 테스트는 `tests/`에만 둔다.
 - `eval/`: 답변·검색 품질 평가. `benchmarks/`: 지연·비용·검색 비교 측정.
 - `docs/specs/`: 기능 명세. `docs/archive/`: 끝난 설계·계획 기록 (현재 규칙이 아님).

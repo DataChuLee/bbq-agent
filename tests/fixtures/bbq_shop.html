@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>주문 연습용 페이지</title>
+<!-- 2026-12-24에 확인한 bbq.co.kr PC 화면의 버튼 글자, 순서, 옵션 구조만 흉내 낸 테스트용 페이지다 -->
+<style>
+  .off label { background: rgb(217, 217, 217); }
+  .on label { background: rgb(185, 44, 53); }
+</style>
+<div id="popup" hidden>행사 안내 <span onclick="popup.hidden = true">닫기</span></div>
+<nav><a href="#/categories/0" onclick="category('추천')">메뉴</a></nav>
+<main id="app"></main>
+<aside id="sheet"></aside>
+<aside><a href="#/products/9" onclick="detail('황금올리브치킨™ 콤보')"><span>황금올리브치킨™ 콤보</span></a></aside>
+<script>
+  const query = new URLSearchParams(location.search);
+  const app = document.getElementById("app");
+  const sheet = document.getElementById("sheet");
+  const popup = document.getElementById("popup");
+  popup.hidden = !query.has("popup");
+  if (query.has("linked")) document.body.insertAdjacentHTML("beforeend", "<p>장바구니로 이동하기</p>");
+  const menus = { 추천: ["뿜치킹"], 치킨: ["황금올리브치킨™ 콤보", "황금올리브치킨™"] };
+  const cart = [];
+  const orderSheet = [];
+  let mealType = "";
+
+  function show(html, path) {
+    app.innerHTML = "";
+    setTimeout(() => {
+      location.hash = path + (mealType && "?mealType=" + mealType);
+      app.innerHTML = html;
+    }, 200);
+  }
+  function choose(type) {
+    mealType = query.get("switched") ?? type;
+    if (query.has("leftover")) {
+      orderSheet.push(["이전메뉴"]);
+      showSheet();
+    }
+    show("<p>주소를 입력하세요</p>", "/address");
+  }
+  function category(name) {
+    if (query.has("notice")) alert("행사 안내입니다.");
+    const tabs = Object.keys(menus).map(
+      (tab) => `<a href="#/categories/${tab}" onclick="category('${tab}')">${tab}</a>`,
+    );
+    const items = menus[name].map(
+      (menu, index) =>
+        `<a href="#/products/${index}" onclick="detail('${menu}')"><span>${menu}</span><span>23,000원</span></a>`,
+    );
+    show(tabs.join(" ") + "<br />" + items.join("<br />"), "/categories/" + name);
+  }
+  function group(title, labels) {
+    const rows = labels.map((label) => {
+      const on = label === "콜라1.25L" && query.has("preselected") ? "on" : "off";
+      return `<div class="option-item-wrapper ${on}" data-value="${title}:${label}" onclick="toggle(this)">
+        <label>v</label><span>${label}</span><b>+500원</b></div>`;
+    });
+    return `<section><div><h2>${title}</h2></div>${rows.join("")}</section>`;
+  }
+  function detail(name) {
+    window.chosen = name;
+    if (query.has("late")) {
+      // 상품 화면(200ms)보다 늦게 뜨는, 지난번에 남은 주문서
+      orderSheet.push(["이전메뉴"]);
+      setTimeout(showSheet, 200 + Number(query.get("late")));
+    }
+    show(
+      `<h1>${name}</h1>` +
+        group("음료 추가선택", ["콜라1.25L", "사이다"]) +
+        group("소스 추가선택", ["양념소스"]) +
+        group("사이드 추가선택", query.has("emptygroup") ? [] : ["양념소스", "치즈볼"]) +
+        `<div style="${query.has("required") ? "pointer-events: none" : ""}" onclick="toSheet()"><span>주문서에 담기</span></div>`,
+      "/products/1",
+    );
+  }
+  function toggle(row) {
+    if (query.has("deadoption")) return;
+    row.classList.toggle("on");
+    row.classList.toggle("off");
+  }
+  function toSheet() {
+    if (query.has("refused")) return alert("필수 옵션을 선택해주세요.");
+    orderSheet.push([window.chosen, ...[...document.querySelectorAll(".on")].map((row) => row.dataset.value)]);
+    showSheet();
+  }
+  function showSheet() {
+    sheet.innerHTML = `<div onclick="add()"><span>장바구니 담기</span></div>
+      <div onclick="window.paid = true"><span>결제하기</span></div>`;
+  }
+  function add() {
+    if (query.has("closed")) return alert("지금은 주문할 수 없는 매장입니다.");
+    if (query.has("silent")) return;
+    cart.push(...orderSheet.splice(0));
+    sheet.innerHTML = "";
+    popup.hidden = false;
+    popup.innerHTML = `장바구니에 추가했습니다. <button>계속 쇼핑하기</button><button ${query.has("stuck") ? "disabled" : ""} onclick="showCart()">장바구니로 이동하기</button>`;
+  }
+  function showCart() {
+    popup.hidden = true;
+    show("<h1>장바구니</h1>", "/cart");
+  }
+  app.innerHTML = `<div onclick="choose('delivery')">배달</div><div onclick="choose('takeout')">포장</div>`;
+</script>

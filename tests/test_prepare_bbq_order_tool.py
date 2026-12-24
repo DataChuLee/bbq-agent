@@ -1,5 +1,6 @@
 import json
 import subprocess
+import time
 import unittest
 from unittest.mock import patch
 
@@ -158,6 +159,76 @@ class PrepareBbqOrderToolTests(unittest.TestCase):
         self.assertIn("Drink selection -> Coke 1.25L", resume_task)
         self.assertIn("Coke1.25L", resume_task)
         self.assertIn("Before adding to cart, verify", resume_task)
+
+
+@patch.dict("os.environ", {"BBQ_ORDER_ENGINE": "playwright"})
+@patch("tools.prepare_bbq_order.run_browser_command")
+def test_playwright_engine_does_not_need_browser_use(mock_run) -> None:
+    from tools.prepare_bbq_order import prepare_bbq_order
+
+    mock_run.return_value = subprocess.CompletedProcess(
+        args=[], returncode=0, stdout='{"ok": true, "cart_verified": true}', stderr=""
+    )
+
+    payload = json.loads(
+        prepare_bbq_order.func(
+            "치킨", ["콜라"], "delivery", {}, menu_category="후라이드"
+        )
+    )
+
+    command = mock_run.call_args.args[0]
+    assert "browser.run_playwright_order" in command
+    assert "--model" not in command
+    assert payload["status"] == "cart_ready"
+
+
+def test_manual_script_resumes_after_enter(capsys) -> None:
+    from ordering.manual_checkpoint import manual_checkpoint_broker
+    from scripts import prepare_order
+
+    def fake_order(_menu, _options, _order_type, state):
+        for _ in range(100):
+            if manual_checkpoint_broker._listeners.get(state["session_id"]):
+                break
+            time.sleep(0.01)
+        checkpoint = manual_checkpoint_broker.publish(
+            state["session_id"], "로그인하세요"
+        )
+        return json.dumps({"resumed": checkpoint.resume_event.wait(timeout=5)})
+
+    with (
+        patch.object(prepare_order, "prepare_bbq_order") as order_tool,
+        patch("builtins.input", return_value=""),
+    ):
+        order_tool.func = fake_order
+        prepare_order.main(["--menu", "치킨"])
+
+    assert '"resumed": true' in capsys.readouterr().out
+
+
+@patch.dict("os.environ", {"BBQ_ORDER_ENGINE": "playwright"})
+@patch("tools.prepare_bbq_order.run_browser_command")
+def test_playwright_result_without_evidence_is_not_ready(mock_run) -> None:
+    from tools.prepare_bbq_order import prepare_bbq_order
+
+    mock_run.return_value = subprocess.CompletedProcess(
+        args=[], returncode=0, stdout='{"ok": true}', stderr=""
+    )
+
+    payload = json.loads(prepare_bbq_order.func("치킨", [], "delivery", {}))
+
+    assert payload["status"] == "option_review"
+
+
+@patch.dict("os.environ", {"BBQ_ORDER_ENGINE": "playwright"})
+@patch(
+    "tools.prepare_bbq_order.run_browser_command",
+    side_effect=subprocess.TimeoutExpired(cmd="order", timeout=1),
+)
+def test_playwright_timeout_asks_to_check_the_cart(_mock_run) -> None:
+    from tools.prepare_bbq_order import prepare_bbq_order
+
+    assert "장바구니를 확인" in prepare_bbq_order.func("치킨", [], "delivery", {})
 
 
 if __name__ == "__main__":
