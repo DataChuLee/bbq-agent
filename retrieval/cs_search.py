@@ -3,7 +3,6 @@ from __future__ import annotations
 import pickle
 from collections.abc import Callable, Sequence
 from functools import lru_cache
-from pathlib import Path
 from typing import Any, Literal
 
 from dotenv import load_dotenv
@@ -12,13 +11,12 @@ from langchain_community.vectorstores import FAISS
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from pydantic import create_model
 
-from tools.cs_query_rules import keep_cs_query
-from tools.retrieval_cache import RedisRetrieverCache
+from retrieval.cache import RedisRetrieverCache
+from retrieval.cs_query_rules import keep_cs_query
+from vectorstore.paths import BM25_PATH, FAISS_PATH
 
 load_dotenv()
 
-FAISS_PATH = Path(__file__).parent.parent / "vectorstore" / "faiss_index"
-BM25_PATH = Path(__file__).parent.parent / "vectorstore" / "bm25_index.pkl"
 TOP_K = 3
 NO_MATCH_MESSAGE = "관련 CS 사례를 찾지 못했습니다."
 NO_CATEGORY = "해당 없음"

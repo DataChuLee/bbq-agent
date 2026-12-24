@@ -24,3 +24,4 @@
 - [x] 중첩된 benchmark 실행 결과를 Git에서 제외
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
 - [x] `run_cache_latency.py`의 lambda 대입을 `functools.partial`/메서드 참조로 교체
+- [x] `retrieval/`·`graph/nodes/` 분리에 맞춰 import 경로 갱신

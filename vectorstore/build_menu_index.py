@@ -14,11 +14,11 @@ from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
 
+from vectorstore.paths import CHROMA_PATH, MENU_COLLECTION_NAME
+
 load_dotenv()
 
 DATA_PATH = Path(__file__).parent.parent / "Data" / "bbq_menu.json"
-CHROMA_PATH = Path(__file__).parent / "chroma_db"
-COLLECTION_NAME = "bbq_menu"
 
 MAIN_CHICKEN_CATEGORIES = {"후라이드", "양념", "구이"}
 SINGLE_CHICKEN_CATEGORIES = {"1인분 메뉴"}
@@ -307,12 +307,12 @@ def build_index() -> None:
     print("[3/4] 임베딩 모델 초기화 (text-embedding-3-large)")
     embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
 
-    print(f"[4/4] ChromaDB 저장: {CHROMA_PATH} / collection={COLLECTION_NAME}")
-    _clear_existing_collection(CHROMA_PATH, COLLECTION_NAME)
+    print(f"[4/4] ChromaDB 저장: {CHROMA_PATH} / collection={MENU_COLLECTION_NAME}")
+    _clear_existing_collection(CHROMA_PATH, MENU_COLLECTION_NAME)
     vectorstore = Chroma.from_documents(
         documents=documents,
         embedding=embeddings,
-        collection_name=COLLECTION_NAME,
+        collection_name=MENU_COLLECTION_NAME,
         persist_directory=str(CHROMA_PATH),
     )
     print(f"      저장 완료. 총 {vectorstore._collection.count()}개 벡터 저장됨.")

@@ -1,6 +1,6 @@
 from langchain_core.documents import Document
 
-from tools.retrieval_cache import RedisRetrieverCache
+from retrieval.cache import RedisRetrieverCache
 
 
 class FakeRedis:

@@ -190,6 +190,7 @@ pytest
 ├── api/                 # FastAPI router, schema, service layer
 ├── graph/               # LangGraph state graph and agent nodes
 ├── tools/               # Menu search, CS search, order preparation tools
+├── retrieval/           # 메뉴·CS 검색 구현
 ├── ordering/            # 주문 준비 구현 (지시문, 브라우저 실행, 사용자 확인 대기, 결과 해석)
 ├── browser/             # BBQ 웹사이트 주문 준비 자동화 관련 코드
 ├── vectorstore/         # 검색 인덱스 빌드

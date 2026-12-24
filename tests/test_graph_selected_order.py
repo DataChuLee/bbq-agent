@@ -7,7 +7,7 @@ from langchain_core.messages import HumanMessage
 
 class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
     async def test_order_browser_node_returns_order_status_payload(self) -> None:
-        from graph.graph import order_browser_agent_node
+        from graph.nodes.order import order_browser_agent_node
 
         selected_order = {
             "menu_name": "Golden Olive",
@@ -16,7 +16,7 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
             "order_type": "pickup",
         }
 
-        with patch("graph.graph.prepare_bbq_order.func") as mock_prepare:
+        with patch("graph.nodes.order.prepare_bbq_order.func") as mock_prepare:
             mock_prepare.return_value = json.dumps(
                 {
                     "ok": True,
@@ -53,7 +53,7 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_order_browser_node_passes_option_details_when_present(self) -> None:
-        from graph.graph import order_browser_agent_node
+        from graph.nodes.order import order_browser_agent_node
 
         selected_order = {
             "menu_name": "Golden Olive",
@@ -70,7 +70,7 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
             "order_type": "delivery",
         }
 
-        with patch("graph.graph.prepare_bbq_order.func") as mock_prepare:
+        with patch("graph.nodes.order.prepare_bbq_order.func") as mock_prepare:
             mock_prepare.return_value = json.dumps(
                 {"ok": True, "type": "order_status", "message": "Cart is ready"},
                 ensure_ascii=False,
@@ -100,7 +100,7 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_order_browser_node_uses_structured_selected_order(self) -> None:
-        from graph.graph import order_browser_agent_node
+        from graph.nodes.order import order_browser_agent_node
 
         selected_order = {
             "menu_name": "황금올리브치킨",
@@ -109,7 +109,7 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
             "order_type": "delivery",
         }
 
-        with patch("graph.graph.prepare_bbq_order.func") as mock_prepare:
+        with patch("graph.nodes.order.prepare_bbq_order.func") as mock_prepare:
             mock_prepare.return_value = json.dumps(
                 {"ok": True, "result": "장바구니 준비가 완료되었습니다."},
                 ensure_ascii=False,
@@ -143,7 +143,7 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(result["selected_order"])
 
     async def test_direct_order_uses_longest_matching_menu_result(self) -> None:
-        from graph.graph import order_browser_agent_node
+        from graph.nodes.order import order_browser_agent_node
 
         state = {
             "messages": [
@@ -170,8 +170,8 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
         }
 
         with (
-            patch("graph.graph.prepare_bbq_order.func") as mock_prepare,
-            patch("graph.graph._order_agent") as mock_order_agent,
+            patch("graph.nodes.order.prepare_bbq_order.func") as mock_prepare,
+            patch("graph.nodes.order._order_agent") as mock_order_agent,
         ):
             mock_prepare.return_value = json.dumps(
                 {"ok": True, "result": "핫크리스피 주문 준비를 이어갑니다."},
@@ -198,7 +198,7 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
     async def test_direct_order_asks_clarification_when_menu_result_is_ambiguous(
         self,
     ) -> None:
-        from graph.graph import order_browser_agent_node
+        from graph.nodes.order import order_browser_agent_node
 
         state = {
             "messages": [HumanMessage(content="황금올리브 주문 준비해줘")],
@@ -217,8 +217,8 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
         }
 
         with (
-            patch("graph.graph.prepare_bbq_order.func") as mock_prepare,
-            patch("graph.graph._order_agent") as mock_order_agent,
+            patch("graph.nodes.order.prepare_bbq_order.func") as mock_prepare,
+            patch("graph.nodes.order._order_agent") as mock_order_agent,
         ):
             mock_order_agent.ainvoke = AsyncMock()
 
@@ -232,7 +232,7 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
     async def test_direct_order_without_menu_results_does_not_guess_with_llm(
         self,
     ) -> None:
-        from graph.graph import order_browser_agent_node
+        from graph.nodes.order import order_browser_agent_node
 
         state = {
             "messages": [HumanMessage(content="핫크리스피 주문 준비해줘")],
@@ -242,8 +242,8 @@ class SelectedOrderGraphTests(unittest.IsolatedAsyncioTestCase):
         }
 
         with (
-            patch("graph.graph.prepare_bbq_order.func") as mock_prepare,
-            patch("graph.graph._order_agent") as mock_order_agent,
+            patch("graph.nodes.order.prepare_bbq_order.func") as mock_prepare,
+            patch("graph.nodes.order._order_agent") as mock_order_agent,
         ):
             mock_order_agent.ainvoke = AsyncMock()
 

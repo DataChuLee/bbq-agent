@@ -10,5 +10,6 @@
 
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
 - [x] `manual_checkpoint.py`를 `ordering/`으로 이동
+- [x] 인덱스 상태·미리보기가 tool의 내부 함수 대신 `retrieval/`과 `vectorstore/paths.py`를 쓰도록 변경
 
 ## 미완료

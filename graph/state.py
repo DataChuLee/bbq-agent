@@ -2,6 +2,7 @@ from typing import Annotated, Literal, NotRequired, Optional, TypedDict
 
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
+from langgraph.managed import RemainingSteps
 
 
 class SelectedOrder(TypedDict):
@@ -22,4 +23,14 @@ class AgentState(TypedDict):
     selected_order: Optional[SelectedOrder]
     last_menu_query: Optional[str]
     last_cs_query: Optional[str]
+    shown_menu_names: list[str]
+
+
+class ReActState(TypedDict):
+    messages: Annotated[list[BaseMessage], add_messages]
+    remaining_steps: Annotated[int, RemainingSteps()]
+    menu_results: Optional[dict]
+    cs_results: Optional[dict]
+    selected_order: Optional[dict]
+    last_menu_query: Optional[str]
     shown_menu_names: list[str]

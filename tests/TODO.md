@@ -27,5 +27,6 @@
 - [x] 하위 폴더가 상위 계층을 import하지 못하게 막는 테스트 추가 (`test_import_boundaries.py`)
 - [x] 브라우저 실행이 시간 초과되면 프로세스를 종료하는지 검증
 - [x] 주문 상태 판정과 지시문 생성 단위 테스트 추가 (`test_ordering.py`)
+- [x] 검색 테스트의 patch 대상을 실제로 쓰이는 `retrieval.menu_search`로 수정 (예전에는 쓰이지 않는 이름을 바꾸고 있었음)
 
 ## 미완료
