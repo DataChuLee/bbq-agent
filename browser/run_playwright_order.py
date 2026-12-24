@@ -16,6 +16,7 @@ from browser.playwright_order import (
     OrderStepError,
     PlaywrightOrder,
 )
+from browser.profile_lock import profile_lock
 
 DEFAULT_PROFILE_DIR = Path(__file__).resolve().parent / ".playwright-profile"
 INSTALL_GUIDE = (
@@ -37,9 +38,10 @@ def run_order(order: dict[str, Any], manual_checkpoint: str) -> dict[str, Any]:
     flow = PlaywrightOrder(
         OrderRequest.from_payload(order), url=os.getenv("BBQ_ORDER_URL", BBQ_URL)
     )
-    with sync_playwright() as playwright:
+    profile_dir = Path(os.getenv("BBQ_ORDER_PROFILE_DIR", str(DEFAULT_PROFILE_DIR)))
+    with profile_lock(profile_dir), sync_playwright() as playwright:
         chrome = ChromeSession(
-            Path(os.getenv("BBQ_ORDER_PROFILE_DIR", str(DEFAULT_PROFILE_DIR))),
+            profile_dir,
             executable=os.getenv("BBQ_ORDER_BROWSER_PATH")
             or playwright.chromium.executable_path,
             headless=os.getenv("BBQ_ORDER_HEADLESS", "").lower() == "true",

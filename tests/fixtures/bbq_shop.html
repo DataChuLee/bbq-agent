@@ -32,6 +32,11 @@
   }
   function choose(type) {
     mealType = query.get("switched") ?? type;
+    if (query.has("lost") && !sessionStorage.getItem("visited")) {
+      // 주소 등록이나 로그인 뒤 주문 방식이 빠진 화면으로 돌아온 경우
+      sessionStorage.setItem("visited", "1");
+      mealType = "";
+    }
     if (query.has("leftover")) {
       orderSheet.push(["이전메뉴"]);
       showSheet();
@@ -61,7 +66,7 @@
     window.chosen = name;
     if (query.has("late")) {
       // 상품 화면(200ms)보다 늦게 뜨는, 지난번에 남은 주문서
-      orderSheet.push(["이전메뉴"]);
+      orderSheet.push(query.has("same") ? [name, "음료 추가선택:콜라1.25L"] : ["이전메뉴"]);
       setTimeout(showSheet, 200 + Number(query.get("late")));
     }
     show(
@@ -83,8 +88,19 @@
     orderSheet.push([window.chosen, ...[...document.querySelectorAll(".on")].map((row) => row.dataset.value)]);
     showSheet();
   }
+  function sheetItem([menu, ...options]) {
+    let names = query.has("dropoption") ? [] : options.map((value) => value.split(":")[1]);
+    if (query.has("mergeoption")) names = [...new Set(names)];
+    if (query.has("addoption")) names.push("치즈볼");
+    if (query.has("othermenu")) menu = "다른표기";
+    return `<div><span>${menu}</span><br /><span>23,000원</span><br />
+      <span>수량 ${query.get("quantity") ?? 1}개 • 옵션 ${names.length}개</span>
+      ${names.map((name) => `<div>${name} <span>+500원</span></div>`).join("")}</div>`;
+  }
   function showSheet() {
-    sheet.innerHTML = `<div onclick="add()"><span>장바구니 담기</span></div>
+    const items = query.has("unreadable") ? "" : orderSheet.map(sheetItem).join("");
+    sheet.innerHTML = `<div data-global-ref="sidebar-order-form-card"><span>선택 항목</span>${items}</div>
+      <div onclick="add()"><span>장바구니 담기</span></div>
       <div onclick="window.paid = true"><span>결제하기</span></div>`;
   }
   function add() {

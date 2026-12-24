@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -19,7 +20,17 @@ POPUP_CLOSE_LABEL = "닫기"
 TO_ORDER_SHEET_LABEL = "주문서에 담기"
 TO_CART_LABEL = "장바구니 담기"
 OPEN_CART_LABEL = "장바구니로 이동하기"
+# 주소 화면은 돌아갈 주소를 ?redirect_to=...%3FmealType%3D... 로 담는다. 아직 고른 것이 아니라 맞지 않아야 한다
+MEAL_TYPE = re.compile(r"[?&]mealType=(\w+)")
 OPTION_ROW = ".option-item-wrapper"
+ORDER_SHEET = "[data-global-ref='sidebar-order-form-card']"
+# 빈칸을 뺀 주문서의 줄. "수량1개•옵션2개", "콜라1.25l+2,500원"
+QUANTITY = re.compile(r"수량(\d+)개")
+SHEET_OPTION = re.compile(r"(.+)[+-][\d,]+원$")
+OLD_SHEET_ERROR = (
+    "BBQ 주문서에 다른 메뉴가 남아 있어요. "
+    "열려 있는 브라우저에서 비운 뒤 다시 주문해 주세요."
+)
 UNKNOWN_GROUP = "unknown group"
 # 선택된 옵션은 체크 표시 배경이 빨간색이다. 입력 요소가 없어 색으로만 알 수 있다
 IS_SELECTED_JS = """(row) => {
@@ -116,7 +127,7 @@ class PlaywrightOrder:
 
     def add_to_cart(self, page: Page) -> dict[str, Any]:
         page.on("dialog", self._answer_dialog)
-        self._close_popup(page)
+        self._resume_order_type(page)
         self._open_menu(page)
         to_sheet = self._find(page, TO_ORDER_SHEET_LABEL)
         self._check_order_type(page)
@@ -124,16 +135,14 @@ class PlaywrightOrder:
         if missing:
             return self._result(page, cart_verified=False, missing_options=missing)
 
-        extra = self._extra_options(page)
-        # 지난 주문서는 상품 화면보다 늦게 뜰 수 있다. 놓치면 이전 메뉴까지 함께 담긴다
-        old_sheet = page.get_by_text(_exact_text(TO_CART_LABEL)).filter(visible=True)
-        if self._appears(old_sheet.first, self._short_wait_ms):
-            raise OrderStepError(
-                "BBQ 주문서에 다른 메뉴가 남아 있어요. 비운 뒤 다시 주문해 주세요."
-            )
+        selected = self._selected_options(page)
+        # 사이트는 담지 않은 주문서를 다음 방문까지 남겨 둔다
+        if page.get_by_text(_exact_text(TO_CART_LABEL)).filter(visible=True).count():
+            raise OrderStepError(OLD_SHEET_ERROR)
         self._alerts.clear()
         self._press(to_sheet, "필수 옵션을 모두 골랐는지 확인해 주세요.")
         to_cart = self._find(page, TO_CART_LABEL, stop_on_alert=True)
+        self._check_order_sheet(page, selected)
         open_cart = page.get_by_text(_exact_text(OPEN_CART_LABEL)).filter(visible=True)
         # 담기 전부터 있던 글자는 담겼다는 근거가 되지 못한다
         already_shown = open_cart.count() > 0
@@ -141,7 +150,7 @@ class PlaywrightOrder:
         self._press(to_cart, "장바구니 담기 버튼을 누르지 못했어요.")
         added = not already_shown and self._was_added(page, open_cart.first)
         result = self._result(page, cart_verified=added, missing_options=[])
-        return {**result, "extra_options": extra}
+        return {**result, "extra_options": self._extra_options(selected)}
 
     def _choose_order_type(self, page: Page) -> None:
         label = ORDER_TYPE_LABELS.get(self._request.order_type)
@@ -149,14 +158,53 @@ class PlaywrightOrder:
             raise OrderStepError("배달과 포장 중 하나를 선택해 주세요.")
         self._click(page, label)
 
+    def _resume_order_type(self, page: Page) -> None:
+        """주소 등록이나 로그인 뒤 주문 방식이 빠진 화면에 머무를 때가 있다. 그때만 다시 고른다."""
+        if MEAL_TYPE.search(page.url):
+            # 사용자가 다른 방식으로 바꿨을 수 있으므로 덮어쓰지 않고 나중에 확인한다
+            self._close_popup(page)
+            return
+        self.open_site(page)
+        with contextlib.suppress(_timeout_error()):
+            page.wait_for_url(MEAL_TYPE, timeout=self._timeout_ms)
+        self._check_order_type(page)
+
     def _check_order_type(self, page: Page) -> None:
-        chosen = re.search(r"[?&]mealType=(\w+)", page.url)
+        chosen = MEAL_TYPE.search(page.url)
         if not chosen or chosen[1] != MEAL_TYPES[self._request.order_type]:
             label = ORDER_TYPE_LABELS[self._request.order_type]
             raise OrderStepError(
-                f"BBQ 사이트가 {label}로 주문하는 상태가 아니에요. "
+                f"BBQ 사이트에서 {label} 주문이 시작되지 않았어요. "
                 "주소나 매장을 선택했는지 확인하고 다시 주문해 주세요."
             )
+
+    def _check_order_sheet(self, page: Page, selected: list[str]) -> None:
+        """장바구니 담기는 주문서 전체를 담는다. 이번 메뉴 하나와 화면에서 켜진 옵션만 있을 때 진행한다."""
+        lines = [_compact(line) for line in self._settled_sheet(page).splitlines()]
+        quantities = [found[1] for x in lines if (found := QUANTITY.match(x))]
+        if not quantities:
+            raise OrderStepError("주문서 내용을 확인하지 못해 담지 않았어요.")
+        if quantities != ["1"]:
+            raise OrderStepError(OLD_SHEET_ERROR)
+        if _compact(self._request.menu_name) not in lines:
+            raise OrderStepError("주문서에 요청한 메뉴가 보이지 않아 담지 않았어요.")
+        options = [found[1] for x in lines if (found := SHEET_OPTION.match(x))]
+        if Counter(options) != Counter(map(_compact, selected)):
+            raise OrderStepError("주문서의 옵션이 고른 것과 달라 담지 않았어요.")
+
+    def _settled_sheet(self, page: Page) -> str:
+        """늦게 채워지는 항목을 놓치지 않도록, 글자가 더 바뀌지 않을 때의 주문서를 읽는다."""
+        sheet = page.locator(ORDER_SHEET).filter(visible=True)
+        text = "\n".join(sheet.all_inner_texts())
+        unchanged = 0
+        for _ in range(max(2, self._timeout_ms // OPTION_SETTLE_MS)):
+            page.wait_for_timeout(OPTION_SETTLE_MS)
+            latest = "\n".join(sheet.all_inner_texts())
+            unchanged = unchanged + 1 if latest == text else 0
+            text = latest
+            if unchanged == 2:
+                break
+        return text
 
     def _open_menu(self, page: Page) -> None:
         """앱의 분류(예: 후라이드)와 사이트의 분류(예: 치킨)가 달라, 메뉴가 나올 때까지 분류를 차례로 연다."""
@@ -223,18 +271,23 @@ class PlaywrightOrder:
         # 같은 이름이 여러 개면 무엇을 원하는지 알 수 없으므로 고르지 않는다
         return rows[0] if len(rows) == 1 else None
 
-    def _extra_options(self, page: Page) -> list[str]:
-        """요청하지 않았는데 사이트가 켜 둔 옵션. 필수 옵션의 기본값일 수 있어 끄지 않고 알리기만 한다."""
+    def _selected_options(self, page: Page) -> list[str]:
+        """화면에서 켜진 옵션 이름. 사이트가 미리 켜 둔 필수 옵션의 기본값도 들어 있다."""
+        return [
+            # 이름을 읽지 못해도 기다리지 않는다. 주문서와 달라져 담기 전에 멈춘다
+            next(iter(row.locator("span").all_inner_texts()), "").strip()
+            for row in page.locator(OPTION_ROW).filter(visible=True).all()
+            if row.evaluate(IS_SELECTED_JS)
+        ]
+
+    def _extra_options(self, selected: list[str]) -> list[str]:
+        """요청하지 않았는데 켜진 옵션. 필수 옵션의 기본값일 수 있어 끄지 않고 알리기만 한다."""
         requested = [_compact(option) for _, option in self._request.options]
         extra = []
-        for row in page.locator(OPTION_ROW).filter(visible=True).all():
-            if not row.evaluate(IS_SELECTED_JS):
-                continue
-            # 알림용이라, 이름을 읽지 못해도 기다리거나 주문을 막지 않는다
-            name = next(iter(row.locator("span").all_inner_texts()), "").strip()
+        for name in selected:
             if _compact(name) in requested:
                 requested.remove(_compact(name))
-            elif name:
+            else:
                 extra.append(name)
         return extra
 
