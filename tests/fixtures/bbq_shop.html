@@ -87,6 +87,7 @@
     if (query.has("refused")) return alert("필수 옵션을 선택해주세요.");
     orderSheet.push([window.chosen, ...[...document.querySelectorAll(".on")].map((row) => row.dataset.value)]);
     showSheet();
+    if (query.has("restless")) setInterval(() => sheet.firstChild.append("."), 100);
   }
   function sheetItem([menu, ...options]) {
     let names = query.has("dropoption") ? [] : options.map((value) => value.split(":")[1]);

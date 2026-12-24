@@ -31,5 +31,6 @@
 - [x] Redis 캐시가 pickle 값을 실행하지 않고 깨진 값을 무시하는지 검증
 - [x] Playwright 주문 흐름을 연습용 페이지와 실제 Chromium으로 검증, 주문 실행기를 서버와 같은 방식으로 띄워 보는 테스트 추가
 - [x] 브라우저 없이 되는 주문 실행기 테스트를 `test_order_browser.py`로 나누고, 브라우저 테스트를 Windows CI에서 실행
+- [x] browser-use 테스트 제거, 주문 도구 테스트를 Playwright 실행기 기준으로 정리
 
 ## 미완료

@@ -1,2 +1,2 @@
-# 주문 준비(BBQ_ORDER_ENGINE=playwright)에만 필요하다. 설치 후 python -m playwright install chromium 도 실행한다
+# 주문 준비 기능에 필요하다. 설치 후 python -m playwright install chromium 도 실행한다
 playwright>=1.58,<2

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -47,5 +48,7 @@ def _unlock(lock_file: IO[bytes]) -> None:
     if sys.platform == "win32":
         import msvcrt
 
-        lock_file.seek(0)
-        msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+        # 풀지 못해도 파일을 닫으면 풀리므로, 끝난 주문을 오류로 만들지 않는다
+        with contextlib.suppress(OSError):
+            lock_file.seek(0)
+            msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)

@@ -164,6 +164,7 @@ def test_missing_option_stops_before_adding_to_the_cart(page) -> None:
         ("?dropoption", "옵션이 고른 것과 달라"),
         ("?addoption", "옵션이 고른 것과 달라"),
         ("?unreadable", "주문서 내용을 확인하지 못해"),
+        ("?restless", "계속 바뀌어"),
         ("?switched=takeout", "배달 주문"),
         ("?switched=", "배달 주문"),
     ],
@@ -197,6 +198,16 @@ def test_restarts_the_order_type_lost_during_login(page) -> None:
     assert "mealType=delivery" in result["current_url"]
 
 
+@pytest.mark.parametrize(
+    "query", ["?othermenu", "?dropoption", "?unreadable", "?restless", "?quantity=2"]
+)
+def test_asks_to_empty_the_sheet_the_order_was_left_in(page, query) -> None:
+    from browser.playwright_order import OrderStepError
+
+    with pytest.raises(OrderStepError, match="비운 뒤 다시 주문"):
+        _run(page, query)
+
+
 def test_unknown_menu_is_reported_by_name(page) -> None:
     from browser.playwright_order import OrderStepError
 
@@ -221,6 +232,27 @@ def test_cart_is_not_reported_ready_without_evidence(page, query, notice) -> Non
 
     assert result["cart_verified"] is False
     assert result["site_notice"] == notice
+
+
+def test_missing_browser_explains_how_to_install(tmp_path) -> None:
+    from ordering.runner import build_playwright_command, build_runner_env
+
+    order = {"menu_name": "치킨", "options": [], "order_type": "delivery"}
+    result = subprocess.run(
+        build_playwright_command(order, "직접 로그인하세요"),
+        cwd=ROOT,
+        env=build_runner_env()
+        | {
+            "BBQ_ORDER_PROFILE_DIR": str(tmp_path / "profile"),
+            "BBQ_ORDER_BROWSER_PATH": str(tmp_path / "없는브라우저"),
+        },
+        input="",
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+
+    assert "playwright install chromium" in json.loads(result.stdout)["error"]
 
 
 def test_runner_waits_for_the_user_and_leaves_the_browser_open(tmp_path) -> None:

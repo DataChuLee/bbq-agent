@@ -31,6 +31,8 @@ OLD_SHEET_ERROR = (
     "BBQ 주문서에 다른 메뉴가 남아 있어요. "
     "열려 있는 브라우저에서 비운 뒤 다시 주문해 주세요."
 )
+# "주문서에 담기"를 누른 뒤에 멈추면 이번 메뉴가 주문서에 남아 다음 주문을 막는다
+EMPTY_SHEET_GUIDE = "열려 있는 브라우저에서 주문서를 비운 뒤 다시 주문해 주세요."
 UNKNOWN_GROUP = "unknown group"
 # 선택된 옵션은 체크 표시 배경이 빨간색이다. 입력 요소가 없어 색으로만 알 수 있다
 IS_SELECTED_JS = """(row) => {
@@ -183,14 +185,20 @@ class PlaywrightOrder:
         lines = [_compact(line) for line in self._settled_sheet(page).splitlines()]
         quantities = [found[1] for x in lines if (found := QUANTITY.match(x))]
         if not quantities:
-            raise OrderStepError("주문서 내용을 확인하지 못해 담지 않았어요.")
+            raise OrderStepError(
+                f"주문서 내용을 확인하지 못해 담지 않았어요. {EMPTY_SHEET_GUIDE}"
+            )
         if quantities != ["1"]:
             raise OrderStepError(OLD_SHEET_ERROR)
         if _compact(self._request.menu_name) not in lines:
-            raise OrderStepError("주문서에 요청한 메뉴가 보이지 않아 담지 않았어요.")
+            raise OrderStepError(
+                f"주문서에 요청한 메뉴가 보이지 않아 담지 않았어요. {EMPTY_SHEET_GUIDE}"
+            )
         options = [found[1] for x in lines if (found := SHEET_OPTION.match(x))]
         if Counter(options) != Counter(map(_compact, selected)):
-            raise OrderStepError("주문서의 옵션이 고른 것과 달라 담지 않았어요.")
+            raise OrderStepError(
+                f"주문서의 옵션이 고른 것과 달라 담지 않았어요. {EMPTY_SHEET_GUIDE}"
+            )
 
     def _settled_sheet(self, page: Page) -> str:
         """늦게 채워지는 항목을 놓치지 않도록, 글자가 더 바뀌지 않을 때의 주문서를 읽는다."""
@@ -203,8 +211,10 @@ class PlaywrightOrder:
             unchanged = unchanged + 1 if latest == text else 0
             text = latest
             if unchanged == 2:
-                break
-        return text
+                return text
+        raise OrderStepError(
+            f"주문서 내용이 계속 바뀌어 담지 않았어요. {EMPTY_SHEET_GUIDE}"
+        )
 
     def _open_menu(self, page: Page) -> None:
         """앱의 분류(예: 후라이드)와 사이트의 분류(예: 치킨)가 달라, 메뉴가 나올 때까지 분류를 차례로 연다."""
