@@ -14,9 +14,11 @@ from ordering.runner import (
     BROWSER_PYTHON,
     BROWSER_RUNNER,
     PROJECT_ROOT,
+    build_playwright_command,
     build_runner_env,
     parse_runner_output,
     run_browser_command,
+    uses_playwright,
 )
 
 DEFAULT_TIMEOUT_SECONDS = 300
@@ -44,6 +46,17 @@ def prepare_bbq_order(
     option_details: list[dict[str, Any]] | None = None,
 ) -> str:
     """Open BBQ in browser-use and prepare the selected menu/options for user checkout."""
+    order = {
+        "menu_name": menu_name,
+        "menu_category": menu_category,
+        "options": options,
+        "order_type": order_type,
+        "option_details": option_details or [],
+    }
+    if uses_playwright():
+        command = build_playwright_command(order, MANUAL_CHECKPOINT_MESSAGE)
+        return _run_order(command, order, state)
+
     if not BROWSER_PYTHON.exists():
         return _failure("browser-use python was not found", path=str(BROWSER_PYTHON))
     if not BROWSER_RUNNER.exists():
@@ -51,21 +64,11 @@ def prepare_bbq_order(
 
     model = os.getenv("BROWSER_USE_LLM_MODEL", DEFAULT_MODEL)
     max_steps = os.getenv("BBQ_ORDER_MAX_STEPS", str(DEFAULT_MAX_STEPS))
-    timeout = int(os.getenv("BBQ_ORDER_TIMEOUT_SECONDS", str(DEFAULT_TIMEOUT_SECONDS)))
     command = [
         str(BROWSER_PYTHON),
         str(BROWSER_RUNNER),
         "--order-json",
-        json.dumps(
-            {
-                "menu_name": menu_name,
-                "menu_category": menu_category,
-                "options": options,
-                "order_type": order_type,
-                "option_details": option_details or [],
-            },
-            ensure_ascii=False,
-        ),
+        json.dumps(order, ensure_ascii=False),
         "--task",
         build_order_task(menu_name, options, order_type, menu_category),
         "--model",
@@ -81,7 +84,11 @@ def prepare_bbq_order(
             menu_name, options, order_type, menu_category, option_details
         ),
     ]
+    return _run_order(command, order, state)
 
+
+def _run_order(command: list[str], order: dict[str, Any], state: dict) -> str:
+    timeout = int(os.getenv("BBQ_ORDER_TIMEOUT_SECONDS", str(DEFAULT_TIMEOUT_SECONDS)))
     try:
         completed = run_browser_command(
             command,
@@ -92,6 +99,10 @@ def prepare_bbq_order(
             manual_checkpoint=MANUAL_CHECKPOINT_MESSAGE,
         )
     except subprocess.TimeoutExpired:
+        if uses_playwright():
+            return _failure(
+                "주문 준비 시간이 지났어요. 열려 있는 브라우저에서 장바구니를 확인해 주세요."
+            )
         return _failure("browser runner timed out")
 
     stdout = completed.stdout.strip()
@@ -112,11 +123,14 @@ def prepare_bbq_order(
         )
 
     if payload.get("ok"):
+        if uses_playwright():
+            # 결과가 빠졌을 때 완료로 해석되지 않게 한다
+            payload.setdefault("cart_verified", False)
         payload = build_order_status(
             payload,
-            menu_name=menu_name,
-            options=options,
-            order_type=order_type,
+            menu_name=order["menu_name"],
+            options=order["options"],
+            order_type=order["order_type"],
         )
 
     return json.dumps(payload, ensure_ascii=False)

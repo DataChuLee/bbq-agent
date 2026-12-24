@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import threading
 from pathlib import Path
 from typing import Any
@@ -18,11 +19,34 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BROWSER_DIR = PROJECT_ROOT / "browser"
 BROWSER_PYTHON = BROWSER_DIR / ".venv" / "Scripts" / "python.exe"
 BROWSER_RUNNER = BROWSER_DIR / "run_browser_task.py"
+PLAYWRIGHT_ENGINE = "playwright"
+
+
+def uses_playwright() -> bool:
+    return os.getenv("BBQ_ORDER_ENGINE", "").strip().lower() == PLAYWRIGHT_ENGINE
+
+
+def build_playwright_command(
+    order: dict[str, Any], manual_checkpoint: str
+) -> list[str]:
+    return [
+        sys.executable,
+        "-m",
+        "browser.run_playwright_order",
+        "--order-json",
+        json.dumps(order, ensure_ascii=False),
+        "--manual-checkpoint",
+        manual_checkpoint,
+    ]
 
 
 def build_runner_env() -> dict[str, str]:
     env = os.environ.copy()
     env["PYTHONUTF8"] = "1"
+    # 파일 경로로 실행하면 저장소 최상위가 import 경로에 없어 browser 패키지를 찾지 못한다
+    env["PYTHONPATH"] = os.pathsep.join(
+        filter(None, [str(PROJECT_ROOT), env.get("PYTHONPATH", "")])
+    )
     env["BROWSER_USE_CONFIG_DIR"] = str(BROWSER_DIR / ".config" / "browseruse")
     env["BROWSER_USE_HOME"] = str(BROWSER_DIR / ".browser-use")
     env["PATH"] = (

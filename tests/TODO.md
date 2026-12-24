@@ -29,5 +29,6 @@
 - [x] 주문 상태 판정과 지시문 생성 단위 테스트 추가 (`test_ordering.py`)
 - [x] 검색 테스트의 patch 대상을 실제로 쓰이는 `retrieval.menu_search`로 수정 (예전에는 쓰이지 않는 이름을 바꾸고 있었음)
 - [x] Redis 캐시가 pickle 값을 실행하지 않고 깨진 값을 무시하는지 검증
+- [x] Playwright 주문 흐름을 연습용 페이지와 실제 Chromium으로 검증, 주문 실행기를 서버와 같은 방식으로 띄워 보는 테스트 추가
 
 ## 미완료

@@ -82,20 +82,36 @@ def build_order_status(
 ) -> dict[str, object]:
     result = str(runner_payload.get("result") or "")
     missing_options = runner_payload.get("missing_options") or []
+    cart_verified = runner_payload.get("cart_verified")
     if missing_options:
         status = "option_review"
+    elif cart_verified is not None:
+        status = "cart_ready" if cart_verified else "option_review"
     else:
         status = _order_status_from_result(result, menu_name, options)
+    message = _message_for_order_status(status, menu_name)
+    next_action = _next_action_for_status(status)
+    if cart_verified is False and not missing_options:
+        # 이미 담겼을 수 있어, 다시 담으라고 바로 안내하면 두 번 주문하게 된다
+        message = f"{menu_name.strip() or '선택한 메뉴'}이 담겼는지 확인이 필요해요."
+        site_notice = str(runner_payload.get("site_notice") or "")
+        if site_notice:
+            message = f"{message} BBQ 사이트 안내: {site_notice}"
+        next_action = "BBQ 공식 사이트의 장바구니를 확인하고, 없을 때만 담아 주세요."
+    extra_options = runner_payload.get("extra_options") or []
+    if extra_options:
+        names = ", ".join(map(str, extra_options))
+        message = f"{message} BBQ 사이트의 기본 옵션도 함께 선택됐어요: {names}"
     return {
         "ok": True,
         "type": "order_status",
         "status": status,
-        "message": _message_for_order_status(status, menu_name),
+        "message": message,
         "menu_name": menu_name,
         "expected_options": options,
         "selected_options": runner_payload.get("selected_options") or [],
         "missing_options": missing_options,
         "order_type": order_type,
         "current_url": str(runner_payload.get("current_url") or ""),
-        "next_action": _next_action_for_status(status),
+        "next_action": next_action,
     }

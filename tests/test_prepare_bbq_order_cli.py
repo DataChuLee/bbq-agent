@@ -39,7 +39,9 @@ class PrepareBbqOrderCliTests(unittest.TestCase):
             )
 
         self.assertEqual(exit_code, 0)
-        mock_tool.func.assert_called_once_with("황금올리브", [], "pickup", {})
+        mock_tool.func.assert_called_once_with(
+            "황금올리브", [], "pickup", {"session_id": prepare_order.SESSION_ID}
+        )
         printed = mock_print.call_args.args[0]
         self.assertIn("Cart ready", printed)
 

@@ -5,6 +5,7 @@
 /browser/.venv
 /browser/.browser-use
 /browser/.config
+/browser/.playwright-profile
 # 원본 데이터는 제외하고, 공개해도 되는 추천 기준만 추적한다
 /Data/*
 !/Data/recommendation_criteria.json

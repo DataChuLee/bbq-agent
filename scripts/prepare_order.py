@@ -10,9 +10,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import threading
 
+from ordering.manual_checkpoint import manual_checkpoint_broker
 from tools.prepare_bbq_order import prepare_bbq_order
 
+SESSION_ID = "manual-prepare-order"
 DEFAULT_MENU = "\ud669\uae08\uc62c\ub9ac\ube0c"
 
 
@@ -47,9 +50,21 @@ def _pretty_json(raw: str) -> str:
         return raw
 
 
+def _resume_on_enter() -> None:
+    """채팅의 계속 버튼 대신, 터미널에서 Enter를 누르면 주문을 이어간다."""
+    checkpoints = manual_checkpoint_broker.listen(SESSION_ID)
+    print(checkpoints.get()["checkpoint"]["message"])
+    input("브라우저에서 마친 뒤 Enter를 누르세요: ")
+    manual_checkpoint_broker.resume(SESSION_ID)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    result = prepare_bbq_order.func(args.menu, args.option, args.order_type, {})
+    # 이 실행을 구분하는 이름이 없으면 재개 신호가 전달되지 않아 로그인 단계에서 멈춘다
+    threading.Thread(target=_resume_on_enter, daemon=True).start()
+    result = prepare_bbq_order.func(
+        args.menu, args.option, args.order_type, {"session_id": SESSION_ID}
+    )
     print(_pretty_json(result))
     return 0
 
