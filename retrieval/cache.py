@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import pickle
 from functools import lru_cache
 from typing import Any
 
@@ -13,6 +12,20 @@ from langchain_core.documents import Document
 def _stable_cache_token(value: object) -> str:
     payload = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
     return hashlib.md5(payload.encode("utf-8")).hexdigest()
+
+
+def _decode_documents(cached: bytes) -> list[Document]:
+    # pickle은 읽는 순간 코드가 실행될 수 있어, Redis 값은 JSON으로만 읽는다
+    rows = json.loads(cached)
+    if not isinstance(rows, list):
+        raise ValueError("캐시 값이 문서 목록이 아닙니다")
+    return [
+        Document(
+            page_content=str(row.get("content", "")),
+            metadata=dict(row.get("metadata") or {}),
+        )
+        for row in rows
+    ]
 
 
 class RedisRetrieverCache:
@@ -37,19 +50,13 @@ class RedisRetrieverCache:
             return None
 
         try:
-            rows = pickle.loads(cached)
+            docs = _decode_documents(cached)
         except Exception:
+            # 예전 pickle 값이나 깨진 값은 없는 것으로 본다. 다음 저장 때 JSON으로 덮어쓴다
             return None
 
         self._hits += 1
-        return [
-            Document(
-                page_content=str(row.get("content", "")),
-                metadata=dict(row.get("metadata") or {}),
-            )
-            for row in rows
-            if isinstance(row, dict)
-        ]
+        return docs
 
     def set_documents(self, cache_key: object, docs: list[Any]) -> None:
         rows = [
@@ -60,7 +67,8 @@ class RedisRetrieverCache:
             for doc in docs
         ]
         try:
-            self.redis.set(self._key(cache_key), pickle.dumps(rows), ex=self.ttl)
+            payload = json.dumps(rows, ensure_ascii=False).encode("utf-8")
+            self.redis.set(self._key(cache_key), payload, ex=self.ttl)
         except Exception:
             return
 

@@ -1,3 +1,7 @@
+import json
+import pickle
+
+import pytest
 from langchain_core.documents import Document
 
 from retrieval.cache import RedisRetrieverCache
@@ -67,3 +71,78 @@ def test_redis_retriever_cache_flush_uses_scan_iter_namespace() -> None:
 
     assert cache.flush() == 2
     assert len(redis_client.deleted) == 2
+
+
+executed: list[str] = []
+
+
+def _record_execution(message: str) -> None:
+    executed.append(message)
+
+
+class PickleBomb:
+    """pickle로 읽는 순간 `_record_execution`이 실행되는 값."""
+
+    def __reduce__(self):
+        return (_record_execution, ("실행됨",))
+
+
+def test_redis_retriever_cache_does_not_execute_pickled_value() -> None:
+    executed.clear()
+    redis_client = FakeRedis()
+    cache = RedisRetrieverCache(redis_client, namespace="menu_lcel", ttl=86400)
+    redis_client.values[cache._key("치킨")] = pickle.dumps(PickleBomb())
+
+    assert cache.get_documents("치킨") is None
+    assert executed == []
+
+
+def test_redis_retriever_cache_replaces_old_pickle_value() -> None:
+    redis_client = FakeRedis()
+    cache = RedisRetrieverCache(redis_client, namespace="menu_lcel", ttl=86400)
+    old_rows = [{"content": "예전", "metadata": {}}]
+    redis_client.values[cache._key("치킨")] = pickle.dumps(old_rows)
+
+    assert cache.get_documents("치킨") is None
+    assert cache.hit_rate == 0.0
+
+    cache.set_documents("치킨", [Document(page_content="새 값", metadata={})])
+    cached_docs = cache.get_documents("치킨")
+
+    assert cached_docs is not None
+    assert cached_docs[0].page_content == "새 값"
+
+
+def test_redis_retriever_cache_stores_json_and_keeps_metadata_types() -> None:
+    redis_client = FakeRedis()
+    cache = RedisRetrieverCache(redis_client, namespace="menu_lcel", ttl=86400)
+    metadata = {"name": "황금올리브치킨™", "price": 23000, "options": '[{"a": 1}]'}
+
+    cache.set_documents("치킨", [Document(page_content="설명", metadata=metadata)])
+    cached_docs = cache.get_documents("치킨")
+
+    assert json.loads(redis_client.set_calls[0][1]) == [
+        {"content": "설명", "metadata": metadata}
+    ]
+    assert cached_docs is not None
+    assert cached_docs[0].metadata == metadata
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        b"not json",
+        b"\xff\xfe",
+        b"123",
+        b'{"content": "a"}',
+        b'["a"]',
+        b'[{"metadata": 1}]',
+    ],
+)
+def test_redis_retriever_cache_ignores_malformed_value(value: bytes) -> None:
+    redis_client = FakeRedis()
+    cache = RedisRetrieverCache(redis_client, namespace="menu_lcel", ttl=86400)
+    redis_client.values[cache._key("치킨")] = value
+
+    assert cache.get_documents("치킨") is None
+    assert cache.hit_rate == 0.0
