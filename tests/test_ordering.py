@@ -185,3 +185,13 @@ def test_message_names_options_the_site_selected_by_itself() -> None:
 
     assert status["status"] == "cart_ready"
     assert "한마리" in str(status["message"])
+
+
+def test_message_passes_on_what_the_site_said() -> None:
+    status = _playwright_status(cart_verified=False, site_notice="영업이 끝났습니다.")
+
+    assert "영업이 끝났습니다." in str(status["message"])
+
+
+def test_playwright_order_reminds_to_close_the_window() -> None:
+    assert "창을 닫아" in str(_playwright_status(cart_verified=True)["next_action"])

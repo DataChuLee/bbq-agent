@@ -3,7 +3,6 @@
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -82,6 +81,25 @@ def test_same_option_name_in_two_groups_selects_both(page) -> None:
     assert _cart(page)[0][1:] == ["소스 추가선택:양념소스", "사이드 추가선택:양념소스"]
 
 
+def test_stops_when_the_sheet_has_only_one_of_two_same_named_options(page) -> None:
+    from browser.playwright_order import OrderStepError
+
+    details = [
+        {"group_name": "소스 추가선택", "option_name": "양념소스"},
+        {"group_name": "사이드 추가선택", "option_name": "양념소스"},
+    ]
+
+    with pytest.raises(OrderStepError, match="옵션이 고른 것과 달라"):
+        _run(
+            page,
+            "?mergeoption",
+            options=["양념소스", "양념소스"],
+            option_details=details,
+        )
+
+    assert _cart(page) == []
+
+
 def test_does_not_guess_when_the_same_option_is_in_two_groups(page) -> None:
     result = _run(page, options=["양념소스"])
 
@@ -140,8 +158,14 @@ def test_missing_option_stops_before_adding_to_the_cart(page) -> None:
         ("?required", "필수 옵션"),
         ("?refused", "필수 옵션을 선택해주세요"),
         ("?leftover", "주문서에 다른 메뉴"),
-        ("?switched=takeout", "배달로 주문"),
-        ("?switched=", "배달로 주문"),
+        ("?quantity=2", "주문서에 다른 메뉴"),
+        ("?late=400&same", "주문서에 다른 메뉴"),
+        ("?othermenu", "메뉴가 보이지 않아"),
+        ("?dropoption", "옵션이 고른 것과 달라"),
+        ("?addoption", "옵션이 고른 것과 달라"),
+        ("?unreadable", "주문서 내용을 확인하지 못해"),
+        ("?switched=takeout", "배달 주문"),
+        ("?switched=", "배달 주문"),
     ],
 )
 def test_stops_before_the_cart_and_explains_why(page, query, message) -> None:
@@ -154,7 +178,7 @@ def test_stops_before_the_cart_and_explains_why(page, query, message) -> None:
 
 
 @pytest.mark.parametrize("options", [[], ["콜라 1.25L"]])
-@pytest.mark.parametrize("delay_ms", [100, 200, 400])
+@pytest.mark.parametrize("delay_ms", [100, 400, 800])
 def test_order_sheet_left_from_before_is_noticed_even_when_late(
     page, delay_ms, options
 ) -> None:
@@ -164,6 +188,13 @@ def test_order_sheet_left_from_before_is_noticed_even_when_late(
         _run(page, f"?late={delay_ms}", options=options)
 
     assert _cart(page) == []
+
+
+def test_restarts_the_order_type_lost_during_login(page) -> None:
+    result = _run(page, "?lost")
+
+    assert result["cart_verified"] is True
+    assert "mealType=delivery" in result["current_url"]
 
 
 def test_unknown_menu_is_reported_by_name(page) -> None:
@@ -242,59 +273,3 @@ def test_runner_waits_for_the_user_and_leaves_the_browser_open(tmp_path) -> None
             with sync_api.sync_playwright() as playwright:
                 browser = playwright.chromium.connect_over_cdp(endpoint)
                 browser.new_browser_cdp_session().send("Browser.close")
-
-
-def test_python_running_the_tests_is_the_one_used_for_orders() -> None:
-    from ordering.runner import build_playwright_command
-
-    assert build_playwright_command({}, "안내")[0] == sys.executable
-
-
-def test_port_file_left_by_another_program_is_not_trusted(tmp_path) -> None:
-    import http.server
-    import threading
-
-    from browser.chrome_session import ChromeSession
-
-    class OtherProgram(http.server.BaseHTTPRequestHandler):
-        def do_GET(self):
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(b'{"webSocketDebuggerUrl": "ws://127.0.0.1/devtools/b"}')
-
-        def log_message(self, *_args):
-            pass
-
-    server = http.server.HTTPServer(("127.0.0.1", 0), OtherProgram)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    port_file = tmp_path / "DevToolsActivePort"
-    port_file.write_text(f"{server.server_port}\n/devtools/a", encoding="utf-8")
-    session = ChromeSession(tmp_path, executable="", headless=True)
-    try:
-        assert session.running_endpoint() is None
-        port_file.write_text(f"{server.server_port}\n/devtools/b", encoding="utf-8")
-        assert session.running_endpoint() is not None
-    finally:
-        server.shutdown()
-
-
-def test_port_reused_by_a_non_http_program_is_not_trusted(tmp_path) -> None:
-    import socketserver
-    import threading
-
-    from browser.chrome_session import ChromeSession
-
-    class NotHttp(socketserver.BaseRequestHandler):
-        def handle(self):
-            self.request.recv(1024)
-            self.request.sendall(b"hello\r\n")
-
-    with socketserver.TCPServer(("127.0.0.1", 0), NotHttp) as server:
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        port_file = tmp_path / "DevToolsActivePort"
-        port_file.write_text(
-            f"{server.server_address[1]}\n/devtools/a", encoding="utf-8"
-        )
-        session = ChromeSession(tmp_path, executable="", headless=True)
-        assert session.running_endpoint() is None
-        server.shutdown()

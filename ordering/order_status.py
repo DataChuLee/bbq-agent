@@ -98,6 +98,8 @@ def build_order_status(
         if site_notice:
             message = f"{message} BBQ 사이트 안내: {site_notice}"
         next_action = "BBQ 공식 사이트의 장바구니를 확인하고, 없을 때만 담아 주세요."
+    if cart_verified is not None:
+        next_action += " 끝나면 주문 창을 닫아 주세요."
     extra_options = runner_payload.get("extra_options") or []
     if extra_options:
         names = ", ".join(map(str, extra_options))

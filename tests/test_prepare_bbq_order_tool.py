@@ -1,6 +1,5 @@
 import json
 import subprocess
-import time
 import unittest
 from unittest.mock import patch
 
@@ -187,10 +186,6 @@ def test_manual_script_resumes_after_enter(capsys) -> None:
     from scripts import prepare_order
 
     def fake_order(_menu, _options, _order_type, state):
-        for _ in range(100):
-            if manual_checkpoint_broker._listeners.get(state["session_id"]):
-                break
-            time.sleep(0.01)
         checkpoint = manual_checkpoint_broker.publish(
             state["session_id"], "로그인하세요"
         )

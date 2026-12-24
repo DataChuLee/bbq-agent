@@ -20,6 +20,12 @@
 - HTTP·SSE 계약을 변경하면 성공·오류 경로를 모두 테스트한다.
 - 테스트 더블은 필요한 메서드만 구현해 외부 의존성을 격리한다.
 
+## 브라우저 테스트
+
+- `test_playwright_order.py`는 연습용 페이지(`fixtures/bbq_shop.html`)를 실제 Chromium으로 연다. `browser` 마커가 붙어 기본 실행에서는 빠지고, CI의 `browser-windows`가 돌린다.
+- 로컬 실행: `pip install -r requirements-order.txt`, `python -m playwright install chromium` 후 `python -m pytest -m browser tests/test_playwright_order.py`
+- 브라우저가 필요 없는 주문 실행기 테스트는 `test_order_browser.py`에 둔다.
+
 ## 검증 방법
 
 ```powershell
