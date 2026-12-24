@@ -147,6 +147,13 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
+주문 준비 기능을 쓰려면 서버와 같은 환경에 주문용 브라우저도 설치합니다.
+
+```bash
+pip install -r requirements-order.txt
+python -m playwright install chromium
+```
+
 ### 프론트엔드 실행
 
 ```bash
@@ -181,7 +188,7 @@ BACKEND_URL=http://localhost:8000
 pytest
 ```
 
-일부 브라우저 주문 준비 테스트는 브라우저 실행 환경과 별도 설정이 필요할 수 있습니다.
+주문 준비 흐름을 실제 브라우저로 확인하는 테스트는 주문용 브라우저를 설치한 뒤 `pytest -m browser tests/test_playwright_order.py`로 실행합니다.
 
 ## 프로젝트 구조
 
@@ -191,7 +198,7 @@ pytest
 ├── graph/               # LangGraph state graph and agent nodes
 ├── tools/               # Menu search, CS search, order preparation tools
 ├── retrieval/           # 메뉴·CS 검색 구현
-├── ordering/            # 주문 준비 구현 (지시문, 브라우저 실행, 사용자 확인 대기, 결과 해석)
+├── ordering/            # 주문 준비 구현 (브라우저 실행, 사용자 확인 대기, 결과 해석)
 ├── browser/             # BBQ 웹사이트 주문 준비 자동화 관련 코드
 ├── vectorstore/         # 검색 인덱스 빌드
 ├── scripts/             # 수동 실행 도구 (그래프 대화, 주문 준비)

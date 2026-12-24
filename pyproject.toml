@@ -43,7 +43,6 @@ module = [
     "main",
     "scripts.prepare_order",
     "scripts.smoke_graph",
-    "tests.test_bbq_deterministic_order",
     "tests.test_browse_web_tool",
     "tests.test_cs_retrieval_service",
     "tests.test_custom_rag_metrics",

@@ -8,10 +8,7 @@
 - [x] 서버가 부르는 방식으로는 주문 실행기가 `No module named 'browser'`로 시작하지 못하던 문제 수정
 - [x] `BBQ_ORDER_ENGINE=playwright`로 고르는 AI 없는 주문 실행 추가 (시험용, 기본값은 그대로)
 - [x] 주문이 끝나면 창을 닫으라는 안내 추가
+- [x] browser-use(AI) 실행 방식을 지우고 Playwright만 사용. 지시문 생성(`instructions.py`)과 AI 요약 문장 해석도 제거
 
 ## 미완료
-- [ ] 회원 로그인과 Windows PC에서 Playwright 주문을 확인한 뒤 기본값으로 바꾸고, browser-use 실행기·지시문·문장 해석 제거
-- [ ] 브라우저 실행 파일 경로가 Windows 전용인 문제
-- [ ] LLM 경로의 요약에 "없"·"모호"가 없는 실패("담지 못했습니다")나 빠진 옵션을 언급하지 않은 요약은 `cart_ready`로 표시됨. 실행기가 성공 여부와 `missing_options`를 구조화해 돌려주도록 개선
-- [ ] 정상인데 아직 `option_review`로 나오는 요약 줄이기: "현재 페이지: <URL>", "장바구니에 담겨 있습니다", "1개를 담았습니다", 마크다운 `**`
-- [ ] 요청한 `order_type`과 다른 유형으로 담았다는 요약("포장으로 담았습니다")을 걸러내기
+- [ ] 회원으로 로그인한 상태에서 주문 확인 (자세한 내용은 `browser/TODO.md`)

@@ -11,9 +11,9 @@
 - `graph/`: LangGraph 상태, 의도 분기, 에이전트 실행 흐름 제어.
 - `tools/`: 그래프가 호출하는 도구 정의 (메뉴 검색, CS 검색, 주문 준비).
 - `retrieval/`: 메뉴·CS 검색 구현 — 조건 해석, 인덱스 조회, 재정렬, 검색 캐시.
-- `ordering/`: 주문 준비 구현 — 지시문 생성, 브라우저 프로세스 실행, 사용자 확인 대기, 결과 해석.
+- `ordering/`: 주문 준비 구현 — 브라우저 프로세스 실행, 사용자 확인 대기, 결과 해석.
 - `vectorstore/`: 메뉴/CS 원천 데이터를 검색 인덱스로 빌드.
-- `browser/`: BBQ 사이트 주문 준비 자동화. 별도 프로세스로 실행되며, 실행 방식은 `ordering/CLAUDE.md`를 따른다.
+- `browser/`: BBQ 사이트 주문 준비 자동화. Playwright를 쓰고 별도 프로세스로 실행된다.
 - `scripts/`: 사람이 직접 실행하는 수동 확인 도구. pytest 테스트는 `tests/`에만 둔다.
 - `eval/`: 답변·검색 품질 평가. `benchmarks/`: 지연·비용·검색 비교 측정.
 - `docs/specs/`: 기능 명세. `docs/archive/`: 끝난 설계·계획 기록 (현재 규칙이 아님).
@@ -43,7 +43,7 @@
 | `graph/` | 상태 정의, 의도 분기, 에이전트 orchestration, 검색 캐시 연결 | 검색 구현, 인덱스 빌드, UI 포맷 |
 | `tools/` | 개별 tool 입출력 계약, 검색·주문 구현 호출, 결과 JSON 구성 | 세션 관리, 라우팅, 프론트 렌더링 |
 | `retrieval/` | 질의 조건 해석, 인덱스 조회, 재정렬, 검색 결과 캐시 | LangGraph 도구 정의, 인덱스 빌드 |
-| `ordering/` | 지시문 생성, `browser/` 실행기 호출, 사용자 확인 대기·재개, 결과 해석 | 세션 관리, LangGraph 도구 정의 |
+| `ordering/` | `browser/` 실행기 호출, 사용자 확인 대기·재개, 결과 해석 | 세션 관리, LangGraph 도구 정의 |
 | `vectorstore/` | 원천 데이터 로드, 문서/메타데이터 생성, 인덱스 산출물 저장 | 요청 처리, 실시간 API 응답 |
 | `frontend/` | 채팅 UI, Route Handler, 프론트 타입 변환 | 백엔드 검색 규칙, 인덱스 생성 |
 
@@ -52,6 +52,7 @@
 ## 주요 명령
 - 백엔드 가상환경 생성: `python -m venv venv && .\venv\Scripts\activate`
 - 백엔드 의존성 설치: `pip install -r requirements.txt`
+- 주문 준비 설치: `pip install -r requirements-order.txt && python -m playwright install chromium`
 - 백엔드 실행: `uvicorn main:app --reload`
 - 그래프 확인: `python -m scripts.smoke_graph`
 - 메뉴 인덱스 재빌드: `python -m vectorstore.build_menu_index`

@@ -20,7 +20,7 @@ from browser.profile_lock import profile_lock
 
 DEFAULT_PROFILE_DIR = Path(__file__).resolve().parent / ".playwright-profile"
 INSTALL_GUIDE = (
-    "주문용 Playwright가 설치되지 않았어요. "
+    "주문용 브라우저가 설치되지 않았어요. "
     "`pip install -r requirements-order.txt`와 "
     "`python -m playwright install chromium`을 실행해 주세요."
 )
@@ -40,10 +40,14 @@ def run_order(order: dict[str, Any], manual_checkpoint: str) -> dict[str, Any]:
     )
     profile_dir = Path(os.getenv("BBQ_ORDER_PROFILE_DIR", str(DEFAULT_PROFILE_DIR)))
     with profile_lock(profile_dir), sync_playwright() as playwright:
+        executable = (
+            os.getenv("BBQ_ORDER_BROWSER_PATH") or playwright.chromium.executable_path
+        )
+        if not Path(executable).is_file():
+            raise OrderStepError(INSTALL_GUIDE)
         chrome = ChromeSession(
             profile_dir,
-            executable=os.getenv("BBQ_ORDER_BROWSER_PATH")
-            or playwright.chromium.executable_path,
+            executable=executable,
             headless=os.getenv("BBQ_ORDER_HEADLESS", "").lower() == "true",
         )
         with chrome.page(playwright) as page:

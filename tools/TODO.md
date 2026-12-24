@@ -23,5 +23,6 @@
 - [x] `prepare_bbq_order.py`에 도구 정의와 실행 순서만 남기고 지시문·결과 해석을 `ordering/`으로 분리
 - [x] 검색 구현을 `retrieval/`로 옮기고 `search_menu.py`의 재노출 import와 F401 예외 제거
 - [x] `prepare_bbq_order`가 `BBQ_ORDER_ENGINE=playwright`이면 Playwright 실행기를 부르도록 함
+- [x] `prepare_bbq_order`에서 browser-use 경로 제거, 실행기 오류 안내를 한글로 변경
 
 ## 미완료

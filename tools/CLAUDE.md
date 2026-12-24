@@ -10,7 +10,7 @@
 |---|---|---|
 | `search_menu.py` | 사용 중 | 메뉴 검색 LangGraph tool 어댑터 |
 | `search_cs.py` | 사용 중 | CS 검색 LangGraph tool 어댑터 |
-| `prepare_bbq_order.py` | 사용 중 | 주문 준비 LangGraph tool. 지시문·프로세스 실행·결과 해석은 `ordering/`에 맡긴다 |
+| `prepare_bbq_order.py` | 사용 중 | 주문 준비 LangGraph tool. 프로세스 실행·결과 해석은 `ordering/`에 맡긴다 |
 | `final_answer.py` | 사용 중 | 메뉴 카드 응답 포맷 helper (`graph/nodes/menu.py`에서 사용) |
 
 ## 로컬 계약

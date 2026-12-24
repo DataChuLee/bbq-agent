@@ -76,7 +76,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--order-smoke",
         action="store_true",
-        help="Run one order-preparation graph smoke test with browser-use.",
+        help="Run one order-preparation graph smoke test in a real browser.",
     )
     parser.add_argument(
         "--prompt",
