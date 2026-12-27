@@ -2,6 +2,7 @@
 
 ## 완료
 - [x] README.md 작성
+- [x] README.md를 포트폴리오 목차로 재작성, 상세 설정은 `docs/SETUP.md`로 분리
 - [x] 루트 `CLAUDE.md`를 전역 작업 지침 문서로 재구성
 - [x] 저장소 공통 규칙을 루트 `CLAUDE.md`로 통합
 - [x] 루트 `CLAUDE.md`에 주석 한글 규칙 추가
