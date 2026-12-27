@@ -30,10 +30,10 @@
 | DELETE | `/sessions/{id}` | 세션 삭제 |
 | POST | `/sessions/{id}/responses` | 동기 AI 응답 생성 |
 | POST | `/sessions/{id}/responses/stream` | SSE 스트리밍 응답 (웹 메인 경로) |
-| GET | `/knowledge/status` | 인덱스 상태 확인 |
-| GET | `/knowledge/documents` | 지식 문서 목록 |
-| POST | `/knowledge/indexes/rebuild` | 인덱스 재빌드 (202 비동기) |
-| POST | `/knowledge/retrieval/search-preview` | RAG 검색 미리보기 |
+| GET | `/knowledge/status` | 인덱스 상태 확인 (관리자 토큰) |
+| GET | `/knowledge/documents` | 지식 문서 목록 (관리자 토큰) |
+| POST | `/knowledge/indexes/rebuild` | 인덱스 재빌드 (202 비동기, 관리자 토큰) |
+| POST | `/knowledge/retrieval/search-preview` | RAG 검색 미리보기 (관리자 토큰) |
 | GET | `/health` | 헬스체크 |
 
 ## 폴더 경계

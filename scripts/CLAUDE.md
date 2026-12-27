@@ -11,7 +11,7 @@
 
 ## 로컬 계약
 - 저장소 루트에서 `python -m scripts.<이름>`으로 실행한다. 파일 경로로 실행하면 `graph`·`tools`를 import하지 못한다.
-- `smoke_graph.py`는 실제 LLM을 호출하고, 주문 실행은 실제 브라우저를 띄운다.
+- `smoke_graph.py`는 실제 LLM을 호출하고, 주문 실행은 실제 브라우저를 띄운다. `--order-smoke`는 `BBQ_ORDER_ENABLED=true`가 없으면 안내 문구만 나온다.
 
 ## 수정 원칙
 - 서비스 로직을 넣지 않는다. `graph/`·`tools/`를 호출하는 얇은 CLI로 유지한다.

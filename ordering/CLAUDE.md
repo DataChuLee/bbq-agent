@@ -15,6 +15,7 @@
 - `api/`와 `runner.py`는 같은 `manual_checkpoint_broker`를 써야 한다. 다르면 계속 버튼이 동작하지 않는다. 테스트에서는 전역을 patch하지 말고 `broker` 인자로 바꾼다.
 - `browser/`는 import하지 않고 프로세스로만 호출한다. 서버와 같은 파이썬으로 실행하고 AI를 쓰지 않는다.
   - 설치: `pip install -r requirements-order.txt` 후 `python -m playwright install chromium`
+  - 채팅에서 주문을 쓰려면 `BBQ_ORDER_ENABLED=true`가 필요하다 (`graph/nodes/order.py`가 확인).
   - 선택 환경 변수: `BBQ_ORDER_BROWSER_PATH`(사용할 브라우저), `BBQ_ORDER_PROFILE_DIR`(로그인 정보를 둘 폴더), `BBQ_ORDER_HEADLESS`·`BBQ_ORDER_URL`(테스트 전용. 주소를 바꾸면 로그인 창이 다른 사이트로 열리므로 서버에는 설정하지 않는다)
 - Playwright 주문 창은 로그인 상태를 `browser/.playwright-profile`에 남기고, 창이 열려 있는 동안 같은 PC의 다른 프로그램이 조작할 수 있는 포트를 연다. 결제를 마치면 창을 닫고, 로그인 정보를 지우려면 이 폴더를 삭제한다. 공용 PC에서는 쓰지 않는다.
 - 사이트의 "장바구니로 이동하기" 창은 서버가 담기를 받아들였을 때만 뜬다. 이 창을 확인하지 못하면 `cart_verified`는 거짓이다.

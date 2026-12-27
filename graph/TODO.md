@@ -13,5 +13,6 @@
 
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
 - [x] `graph.py`를 노드(`nodes/`), 주문 해석, 메시지 helper, 프롬프트로 분리하고 mypy 예외 목록에서 제외 (동작 변경 없음)
+- [x] 주문 자동화를 `BBQ_ORDER_ENABLED=true`일 때만 실행, 기본은 안내 문구 반환 (`docs/specs/deploy-hardening.md`)
 
 ## 미완료

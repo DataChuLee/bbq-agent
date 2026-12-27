@@ -18,7 +18,7 @@
 ## Non-Goals
 
 - Full CRUD administration for every menu or CS record
-- Authentication and authorization
+- End-user authentication and authorization (only `/knowledge/*` is protected by an admin token)
 - Persistent storage in the current milestone
 - Personalization logic in the current milestone
 
@@ -97,6 +97,8 @@ These endpoints are consumed by the web client.
 ## Internal Knowledge API
 
 These endpoints support knowledge inspection and operations. They are internal-facing and exist to make the RAG system observable and testable.
+
+Every `/knowledge/*` request must send an `X-Admin-Token` header equal to the server's `ADMIN_API_TOKEN`. If the header is missing or wrong, or the server has no token configured, the API returns `403` with error code `ADMIN_TOKEN_REQUIRED`.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |

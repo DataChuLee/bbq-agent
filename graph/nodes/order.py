@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from typing import Any
 
 from langchain_core.messages import AIMessage
@@ -67,7 +68,22 @@ def _extract_order_tool_response(content: str) -> dict:
     }
 
 
+ORDER_DISABLED_MESSAGE = "지금은 주문 준비 기능을 제공하지 않아요. BBQ 공식 앱이나 웹사이트에서 주문해 주세요."
+
+
+def _order_automation_enabled() -> bool:
+    # 주문 자동화는 서버에서 브라우저를 띄우므로 배포 기본값은 꺼짐이다.
+    return os.getenv("BBQ_ORDER_ENABLED", "").strip().lower() == "true"
+
+
 async def order_browser_agent_node(state: AgentState) -> dict:
+    if not _order_automation_enabled():
+        return {
+            "messages": [AIMessage(content=ORDER_DISABLED_MESSAGE)],
+            "response": {"type": "text", "message": ORDER_DISABLED_MESSAGE},
+            "selected_order": None,
+        }
+
     selected_order = state.get("selected_order")
     if selected_order:
         tool_kwargs: dict[str, Any] = {

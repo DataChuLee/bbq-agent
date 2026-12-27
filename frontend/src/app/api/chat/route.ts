@@ -42,7 +42,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   let backendRes: Response;
   try {
     backendRes = await fetch(
-      `${BACKEND_URL}/sessions/${sessionId}/responses/stream`,
+      `${BACKEND_URL}/sessions/${encodeURIComponent(sessionId)}/responses/stream`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

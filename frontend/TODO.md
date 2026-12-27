@@ -2,6 +2,7 @@
 
 ## 완료
 - [x] 타입 정의 (`src/types/chat.ts`) 및 `Message` 유니온 구성
+- [x] 프록시가 경로에 넣는 `sessionId`·`runId`를 `encodeURIComponent`로 인코딩 (`docs/specs/deploy-hardening.md`)
 - [x] Mock API (`src/lib/mockApi.ts`) 추가
 - [x] API 레이어 (`src/lib/api.ts`) 구성
 - [x] `ChatContainer` 채팅 상태 관리 및 에러 핸들링
