@@ -9,6 +9,8 @@
 - [x] 사용하지 않는 `KnowledgeStatusOut`, `ErrorDetail`, `ErrorResponse` 스키마 제거
 
 - [x] 저장소 전체 ruff 포맷·lint 일괄 정리 (동작 변경 없음, 2026-11-28)
+- [x] `manual_checkpoint.py`를 `ordering/`으로 이동
+- [x] 인덱스 상태·미리보기가 tool의 내부 함수 대신 `retrieval/`과 `vectorstore/paths.py`를 쓰도록 변경
 - [x] `/knowledge/*`에 `X-Admin-Token` 검사 추가 (`ADMIN_API_TOKEN` 미설정 시 항상 403), CORS `*` 미들웨어 제거 (`docs/specs/deploy-hardening.md`)
 
 ## 리뷰 기록

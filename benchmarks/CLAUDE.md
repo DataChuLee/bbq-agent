@@ -32,7 +32,7 @@
 ## 검증 방법
 
 ```powershell
-venv\Scripts\python.exe -m pytest benchmarks/test_metrics.py
+venv\Scripts\python.exe -m pytest tests/test_benchmark_metrics.py tests/test_groundedness_metrics.py
 venv\Scripts\python.exe -m benchmarks.run_retrieval --help
 venv\Scripts\python.exe -m benchmarks.run_followup --help
 venv\Scripts\python.exe -m benchmarks.run_cache_latency --help

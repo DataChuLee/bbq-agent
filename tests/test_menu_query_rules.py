@@ -1,4 +1,4 @@
-from tools.menu_query_rules import (
+from retrieval.menu_query_rules import (
     build_relaxed_filter_candidates,
     extract_rule_based_filters,
 )
@@ -42,7 +42,7 @@ def test_extract_rule_based_filters_reads_negated_conditions() -> None:
 
 
 def test_extract_excluded_terms_reads_allergens_and_alternatives() -> None:
-    from tools.menu_query_rules import extract_excluded_terms
+    from retrieval.menu_query_rules import extract_excluded_terms
 
     assert extract_excluded_terms("새우 알레르기 있는데 먹을 수 있는 사이드") == [
         "새우"
@@ -77,5 +77,12 @@ def test_build_relaxed_filter_candidates_drops_risky_filters_in_order() -> None:
             ]
         },
         {"spiciness": {"$eq": "매움"}},
+        {},
+    ]
+
+
+def test_build_relaxed_filter_candidates_handles_single_filter() -> None:
+    assert build_relaxed_filter_candidates({"category": {"$eq": "신메뉴"}}) == [
+        {"category": {"$eq": "신메뉴"}},
         {},
     ]

@@ -69,7 +69,7 @@ def make_doc(
 
 class RecommendationCriteriaDetectionTests(unittest.TestCase):
     def test_detects_beer_pairing_intent(self):
-        from tools.recommendation_criteria import detect_recommendation_criteria
+        from retrieval.recommendation_criteria import detect_recommendation_criteria
 
         criteria = detect_recommendation_criteria("맥주랑 어울리는 치킨 추천해줘")
 
@@ -77,7 +77,7 @@ class RecommendationCriteriaDetectionTests(unittest.TestCase):
         self.assertEqual(criteria["intent"], "beer_pairing")
 
     def test_detects_kids_friendly_intent(self):
-        from tools.recommendation_criteria import detect_recommendation_criteria
+        from retrieval.recommendation_criteria import detect_recommendation_criteria
 
         criteria = detect_recommendation_criteria("아이랑 먹기 좋은 치킨 추천해줘")
 
@@ -85,7 +85,7 @@ class RecommendationCriteriaDetectionTests(unittest.TestCase):
         self.assertEqual(criteria["intent"], "kids_friendly")
 
     def test_detects_solo_meal_intent(self):
-        from tools.recommendation_criteria import detect_recommendation_criteria
+        from retrieval.recommendation_criteria import detect_recommendation_criteria
 
         criteria = detect_recommendation_criteria("혼자 먹을 메뉴 추천해줘")
 
@@ -93,14 +93,14 @@ class RecommendationCriteriaDetectionTests(unittest.TestCase):
         self.assertEqual(criteria["intent"], "solo_meal")
 
     def test_returns_none_for_direct_menu_attribute_query(self):
-        from tools.recommendation_criteria import detect_recommendation_criteria
+        from retrieval.recommendation_criteria import detect_recommendation_criteria
 
         self.assertIsNone(detect_recommendation_criteria("매운 치킨 추천해줘"))
 
 
 class CriteriaAwareRerankingTests(unittest.TestCase):
     def test_beer_pairing_ranks_crispy_spicy_chicken_first(self):
-        from tools.recommendation_criteria import rerank_menu_items
+        from retrieval.recommendation_criteria import rerank_menu_items
 
         items = [
             make_item(
@@ -126,7 +126,7 @@ class CriteriaAwareRerankingTests(unittest.TestCase):
         self.assertNotIn("main_chicken", ranked[0]["recommendation_reason"])
 
     def test_kids_friendly_penalizes_spicy_items(self):
-        from tools.recommendation_criteria import rerank_menu_items
+        from retrieval.recommendation_criteria import rerank_menu_items
 
         items = [
             make_item("매운 치킨", texture="바삭함", spiciness="매움"),
@@ -143,7 +143,7 @@ class CriteriaAwareRerankingTests(unittest.TestCase):
         self.assertEqual(ranked[0]["name"], "순한 치킨")
 
     def test_solo_meal_favors_single_chicken_items(self):
-        from tools.recommendation_criteria import rerank_menu_items
+        from retrieval.recommendation_criteria import rerank_menu_items
 
         items = [
             make_item("큰 세트", category="세트메뉴", product_type="set_menu"),
@@ -155,7 +155,7 @@ class CriteriaAwareRerankingTests(unittest.TestCase):
         self.assertEqual(ranked[0]["name"], "1인 치킨")
 
     def test_non_criteria_query_returns_items_unchanged(self):
-        from tools.recommendation_criteria import rerank_menu_items
+        from retrieval.recommendation_criteria import rerank_menu_items
 
         items = [
             make_item("첫 번째 치킨", texture="바삭함"),

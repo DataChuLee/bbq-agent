@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from tools.menu_retrieval import MenuSearchService
+from retrieval.menu_search import MenuSearchService
 
 
 @dataclass

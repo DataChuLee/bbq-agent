@@ -6,21 +6,13 @@ from typing import Annotated
 from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
 
-from tools.menu_retrieval import (
-    FOLLOWUP_TOP_K,
+from retrieval.cache import build_redis_cache
+from retrieval.menu_search import (
     NO_MATCH_MESSAGE,
     TOP_K,
     MenuSearchService,
     build_self_query_retriever,
-    infer_requested_family,
-    requires_self_query,
 )
-from tools.recommendation_criteria import (
-    build_criteria_retrieval_query,
-    detect_recommendation_criteria,
-    rerank_menu_items,
-)
-from tools.retrieval_cache import build_redis_cache
 
 _get_retriever = build_self_query_retriever
 MENU_REDIS_NAMESPACE = "menu_lcel"

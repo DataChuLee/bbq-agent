@@ -1,0 +1,35 @@
+{
+  "_comment": "담기 버튼이 보내는 사용자 메시지 예시. frontend/e2e가 프론트 생성 문장과 같은지, tests/test_order_message_marker.py가 백엔드 담기 규칙에 걸리는지 확인한다.",
+  "cases": [
+    {
+      "menuName": "황금올리브 핫윙",
+      "options": ["순살"],
+      "orderType": "delivery",
+      "expected": "황금올리브 핫윙 순살로 배달 장바구니에 담아줘."
+    },
+    {
+      "menuName": "자메이카 통다리",
+      "options": [],
+      "orderType": "pickup",
+      "expected": "자메이카 통다리 포장 장바구니에 담아줘."
+    },
+    {
+      "menuName": "황금올리브치킨 콤보",
+      "options": ["순살", "치즈볼 추가"],
+      "orderType": "pickup",
+      "expected": "황금올리브치킨 콤보 순살, 치즈볼 추가로 포장 장바구니에 담아줘."
+    },
+    {
+      "menuName": "황금올리브 핫윙",
+      "options": ["윙봉"],
+      "orderType": "delivery",
+      "expected": "황금올리브 핫윙 윙봉으로 배달 장바구니에 담아줘."
+    },
+    {
+      "menuName": "뿌링클 콜라 세트",
+      "options": ["콜라 1.25L"],
+      "orderType": "pickup",
+      "expected": "뿌링클 콜라 세트 콜라 1.25L로 포장 장바구니에 담아줘."
+    }
+  ]
+}

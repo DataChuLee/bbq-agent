@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, mock_open, patch
 
 from langchain_core.messages import HumanMessage
 
-from graph.graph import menu_agent_node
+from graph.nodes.menu import menu_agent_node
 from tools.final_answer import format_menu_cards
 from tools.search_menu import search_menu
 from vectorstore import build_menu_index
@@ -35,10 +35,12 @@ class MenuImageURLTests(unittest.TestCase):
             payload["items"][0]["imageURL"], "https://example.com/menu.png"
         )
 
-    @patch("tools.search_menu.build_criteria_retrieval_query", side_effect=lambda q: q)
-    @patch("tools.search_menu.detect_recommendation_criteria", return_value=None)
     @patch(
-        "tools.search_menu.rerank_menu_items",
+        "retrieval.menu_search.build_criteria_retrieval_query", side_effect=lambda q: q
+    )
+    @patch("retrieval.menu_search.detect_recommendation_criteria", return_value=None)
+    @patch(
+        "retrieval.menu_search.rerank_menu_items",
         side_effect=lambda _query, results: results,
     )
     @patch("tools.search_menu._get_retriever")
@@ -92,12 +94,12 @@ class MenuImageURLTests(unittest.TestCase):
 
         mock_clear_existing_collection.assert_called_once_with(
             build_menu_index.CHROMA_PATH,
-            build_menu_index.COLLECTION_NAME,
+            build_menu_index.MENU_COLLECTION_NAME,
         )
 
 
 class MenuAgentResponseTests(unittest.IsolatedAsyncioTestCase):
-    @patch("graph.graph.search_menu_results")
+    @patch("graph.nodes.menu.search_menu_results")
     async def test_menu_agent_node_returns_menu_cards_from_direct_search(
         self, mock_search_menu_results
     ) -> None:
@@ -134,7 +136,7 @@ class MenuAgentResponseTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["last_menu_query"], "추천해줘")
         self.assertEqual(result["shown_menu_names"], ["뿜치킹"])
 
-    @patch("graph.graph.search_menu_results")
+    @patch("graph.nodes.menu.search_menu_results")
     async def test_menu_agent_node_preserves_full_search_result_options(
         self, mock_search_menu_results
     ) -> None:
@@ -166,7 +168,7 @@ class MenuAgentResponseTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["response"]["type"], "menu_cards")
         self.assertEqual(result["response"]["items"][0]["options"], full_options)
 
-    @patch("graph.graph.search_menu_results")
+    @patch("graph.nodes.menu.search_menu_results")
     async def test_menu_agent_node_returns_text_when_no_menu_results(
         self, mock_search_menu_results
     ) -> None:

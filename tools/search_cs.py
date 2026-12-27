@@ -7,12 +7,12 @@ from langchain_core.messages import HumanMessage
 from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
 
-from tools.cs_retrieval import (
+from retrieval.cache import build_redis_cache
+from retrieval.cs_search import (
     NO_MATCH_MESSAGE,
     CsSearchService,
     build_cs_retriever,
 )
-from tools.retrieval_cache import build_redis_cache
 
 _get_retriever = build_cs_retriever
 # v3: 세부 상황 단위 인덱스로 바뀌어 예전 캐시(v2: 구분 단위)를 쓰지 않도록 이름을 바꿨다.

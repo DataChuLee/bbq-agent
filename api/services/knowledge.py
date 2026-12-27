@@ -2,12 +2,9 @@ import asyncio
 import pickle
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Literal
 
-CHROMA_PATH = Path(__file__).parent.parent.parent / "vectorstore" / "chroma_db"
-FAISS_PATH = Path(__file__).parent.parent.parent / "vectorstore" / "faiss_index"
-BM25_PATH = Path(__file__).parent.parent.parent / "vectorstore" / "bm25_index.pkl"
+from vectorstore.paths import BM25_PATH, CHROMA_PATH, MENU_COLLECTION_NAME
 
 _is_rebuilding: bool = False
 _last_rebuilt_at: datetime | None = None
@@ -80,7 +77,7 @@ class KnowledgeService:
             import chromadb
 
             client = chromadb.PersistentClient(path=str(CHROMA_PATH))
-            collection = client.get_collection("bbq_menu")
+            collection = client.get_collection(MENU_COLLECTION_NAME)
             return collection.count()
         except Exception:
             return 0
@@ -109,24 +106,24 @@ class KnowledgeService:
             check=True,
         )
         # 재빌드 완료 후 캐시 무효화해 다음 호출 시 새 인덱스를 로드하게 함
-        from tools.search_cs import _get_retriever as _cs_r
-        from tools.search_menu import _get_retriever as _menu_r
+        from retrieval.cs_search import build_cs_retriever
+        from retrieval.menu_search import build_self_query_retriever
 
-        _menu_r.cache_clear()
-        _cs_r.cache_clear()
+        build_self_query_retriever.cache_clear()
+        build_cs_retriever.cache_clear()
 
     def _preview_menu(self, query: str, top_k: int) -> list[dict]:
-        from tools.search_menu import _get_retriever
+        from retrieval.menu_search import build_self_query_retriever
 
         # vectorstore를 직접 호출해 singleton의 search_kwargs를 변조하지 않음
-        vectorstore = _get_retriever().vectorstore
+        vectorstore = build_self_query_retriever().vectorstore
         docs = vectorstore.similarity_search(query, k=top_k)
         return [{"content": d.page_content, "metadata": d.metadata} for d in docs]
 
     def _preview_cs(self, query: str, top_k: int) -> list[dict]:
-        from tools.search_cs import _get_retriever
+        from retrieval.cs_search import build_cs_retriever
 
-        retriever = _get_retriever()
+        retriever = build_cs_retriever()
         docs = retriever.invoke(query)
         return [
             {"content": d.page_content, "metadata": d.metadata} for d in docs[:top_k]

@@ -27,14 +27,14 @@ def _load_json(path: Path) -> list[dict[str, Any]]:
 
 
 def _menu_predictions(cases: list[dict[str, Any]], mode: str) -> dict[str, list[dict]]:
-    from tools.menu_query_rules import extract_rule_based_filters
-    from tools.menu_retrieval import (
+    from retrieval.menu_query_rules import extract_rule_based_filters
+    from retrieval.menu_search import (
         MenuSearchService,
         _apply_post_retrieval_filters,
         build_self_query_retriever,
         infer_requested_family,
     )
-    from tools.recommendation_criteria import (
+    from retrieval.recommendation_criteria import (
         detect_recommendation_criteria,
         rerank_menu_items,
     )
@@ -66,7 +66,7 @@ def _menu_predictions(cases: list[dict[str, Any]], mode: str) -> dict[str, list[
 
 
 def _cs_predictions(cases: list[dict[str, Any]], mode: str) -> dict[str, list[str]]:
-    from tools.cs_retrieval import CsSearchService, build_cs_retriever
+    from retrieval.cs_search import CsSearchService, build_cs_retriever
 
     predictions: dict[str, list[str]] = {}
     if mode == "enhanced":

@@ -3,8 +3,8 @@ import queue
 from collections.abc import AsyncIterator
 from typing import Literal, Union
 
-from api.services.manual_checkpoint import manual_checkpoint_broker
 from api.services.session import SessionRecord
+from ordering.manual_checkpoint import manual_checkpoint_broker
 
 StreamEvent = Union[
     tuple[Literal["token"], str],

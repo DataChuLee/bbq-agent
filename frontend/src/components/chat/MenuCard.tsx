@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { Ref, useState } from "react";
+import { won } from "@/lib/format";
 import {
   MenuCard as MenuCardType,
-  OrderType,
+  PriceSummary,
   SelectedOrder,
 } from "@/types/chat";
 import {
@@ -17,7 +18,12 @@ import {
 interface MenuCardProps {
   card: MenuCardType;
   isLoading: boolean;
-  onOrderSelected: (selectedOrder: SelectedOrder) => void;
+  onAddToCart: (
+    order: Omit<SelectedOrder, "orderType">,
+    priceSummary: PriceSummary,
+  ) => void;
+  /** 한 줄 메뉴와 자리를 바꾼 뒤 포커스를 받을 제목 */
+  headingRef?: Ref<HTMLHeadingElement>;
 }
 
 type DetailItem = {
@@ -41,7 +47,7 @@ function normalizeText(value?: string): string {
 }
 
 function formatReadable(value: string): string {
-  return normalizeText(value).replace(/\s*\/\s*/g, " · ");
+  return normalizeText(value).replace(/\s*\/\s*/g, ", ");
 }
 
 function getOptionSummary(value: string): string {
@@ -158,275 +164,219 @@ function getCardDetails(card: MenuCardType): {
   return { summary, notes, facts, allergy };
 }
 
-export function MenuCard({ card, isLoading, onOrderSelected }: MenuCardProps) {
+/** 전단지 메뉴판의 큰 자리. 받은 메뉴 중 하나만 이렇게 보인다 */
+export function MenuCard({ card, isLoading, onAddToCart, headingRef }: MenuCardProps) {
   const [imageHidden, setImageHidden] = useState(false);
   const [detailsExpanded, setDetailsExpanded] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [orderType, setOrderType] = useState<OrderType>("delivery");
   const [selectedOptions, setSelectedOptions] = useState<SelectedOptions>({
     required: {},
     optional: {},
   });
-  const hasImage = Boolean(card.imageURL);
-  const showImage = hasImage && !imageHidden;
+  const showImage = Boolean(card.imageURL) && !imageHidden;
   const optionGroups = parseMenuOptionGroups(getCardOptionValue(card));
   const selectionDetails = getSelectionDetails(optionGroups, selectedOptions);
   const totalPrice = card.price + selectionDetails.addPrice;
-  const formattedPrice = new Intl.NumberFormat("ko-KR").format(totalPrice);
   const { summary, notes, facts, allergy } = getCardDetails(card);
   const hasExpandableDetails =
     summary.length > 70 || notes.some((note) => note.length > 45);
 
-  function handleOrderSelected() {
-    onOrderSelected({
-      menuName: card.name,
-      menuCategory: card.category,
-      options: selectionDetails.names,
-      optionDetails: selectionDetails.details,
-      orderType,
-    });
+  function handleAddToCart() {
+    onAddToCart(
+      {
+        menuName: card.name,
+        menuCategory: card.category,
+        options: selectionDetails.names,
+        optionDetails: selectionDetails.details,
+      },
+      {
+        basePrice: card.price,
+        addPrice: selectionDetails.addPrice,
+        total: totalPrice,
+      },
+    );
   }
+
+  const listFacts = facts.filter((fact) => fact.label !== "카테고리");
+  const clamp = (lines: number) =>
+    detailsExpanded
+      ? undefined
+      : ({
+          display: "-webkit-box",
+          WebkitBoxOrient: "vertical",
+          WebkitLineClamp: lines,
+          overflow: "hidden",
+        } as const);
 
   return (
     <>
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.14)]">
-      {hasImage ? (
-        <div className="relative aspect-[4/3] overflow-hidden border-b border-gray-200 bg-gray-100">
-          {showImage ? (
+      <article
+        data-testid="menu-featured"
+        className={`overflow-hidden rounded-2xl border-2 border-foreground bg-white ${
+          showImage ? "sm:grid sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : ""
+        }`}
+      >
+        {showImage ? (
+          <div className="relative aspect-[4/3] bg-surface sm:aspect-auto sm:min-h-full">
             <Image
               src={card.imageURL!}
               alt={card.name}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition duration-300 group-hover:scale-[1.03]"
+              sizes="(max-width: 640px) 100vw, 360px"
+              className="object-cover"
               onError={() => setImageHidden(true)}
             />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_top,_#f8d7da,_#f3f4f6_55%)] px-4 text-center text-[11px] font-bold uppercase tracking-[0.24em] text-gray-500">
-              BBQ Menu
-            </div>
-          )}
-        </div>
-      ) : null}
+          </div>
+        ) : null}
 
-      <div className="bg-[#1a1a1a] px-4 py-3 text-white">
-        <div className="grid h-[72px] grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-3">
+        <div className="flex min-w-0 flex-col p-5">
           <h3
-            className="overflow-hidden text-[15px] font-bold leading-[1.35]"
-            style={{
-              display: "-webkit-box",
-              WebkitBoxOrient: "vertical",
-              WebkitLineClamp: 2,
-            }}
+            ref={headingRef}
+            tabIndex={-1}
+            className={`font-display leading-tight text-foreground ${
+              showImage ? "text-[28px]" : "text-4xl sm:text-5xl"
+            }`}
           >
             {card.name}
           </h3>
-          <span className="flex h-10 w-[4.5rem] shrink-0 items-center justify-center rounded-md bg-[var(--accent)] px-2 text-white">
-            <span
-              className="text-center text-[11px] font-bold leading-tight"
-              style={{ wordBreak: "keep-all" }}
-            >
-              {card.category}
-            </span>
-          </span>
-        </div>
-      </div>
+          <p
+            data-testid="menu-price"
+            className={`mt-1 font-display tabular-nums text-accent ${
+              showImage ? "text-2xl" : "text-3xl sm:text-4xl"
+            }`}
+          >
+            {won(totalPrice)}원
+          </p>
 
-      <div className="flex flex-1 flex-col gap-4 p-4">
-        {card.recommendationReason ? (
-          <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3">
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--accent)]">
-              추천 이유
-            </p>
-            <p className="mt-2 text-[13px] font-semibold leading-5 text-gray-700">
+          {card.recommendationReason ? (
+            <p className="mt-3 text-[15px] font-medium leading-6 text-foreground">
               {card.recommendationReason}
             </p>
-          </div>
-        ) : null}
+          ) : null}
 
-        {summary ? (
-          <div className="rounded-2xl border border-red-100 bg-[linear-gradient(180deg,rgba(255,248,248,1)_0%,rgba(255,255,255,1)_100%)] px-4 py-3.5">
-            <p
-              className={[
-                "text-sm leading-6 text-gray-700",
-                detailsExpanded ? "" : "overflow-hidden",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              style={{
-                display: "-webkit-box",
-                WebkitBoxOrient: "vertical",
-                WebkitLineClamp: detailsExpanded ? "unset" : 3,
-              }}
-            >
-              {summary}
-            </p>
-            {notes.length > 0 ? (
-              <div className="mt-3 space-y-2 border-t border-red-100 pt-3">
-                {notes.map((note, index) => (
-                  <p
-                    key={`${card.name}-note-${index}`}
-                    className={[
-                      "text-[13px] leading-5 text-gray-500",
-                      detailsExpanded ? "" : "overflow-hidden",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    style={{
-                      display: "-webkit-box",
-                      WebkitBoxOrient: "vertical",
-                      WebkitLineClamp: detailsExpanded ? "unset" : 2,
-                    }}
-                  >
-                    {note}
-                  </p>
-                ))}
-              </div>
-            ) : null}
-            {hasExpandableDetails ? (
-              <button
-                type="button"
-                className="mt-3 text-[12px] font-bold text-[var(--accent)]"
-                onClick={() => setDetailsExpanded((current) => !current)}
-                aria-expanded={detailsExpanded}
-              >
-                {detailsExpanded ? "접기" : "더보기"}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-
-        {facts.length > 0 ? (
-          <div className="grid grid-cols-2 items-start gap-2">
-            {facts.map((fact) => {
-              const isNutrition = fact.label === "영양";
-              const isOptions = fact.label === "옵션" && optionGroups.length > 0;
-              const factEntries = isNutrition ? getFactEntries(fact.value) : [];
-
-              return (
-                <div
-                  key={`${card.name}-${fact.label}`}
-                  className={[
-                    "rounded-xl border border-gray-100 bg-gray-50/90 px-3 py-2.5",
-                    isNutrition ? "col-span-2 px-3.5 py-3" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
+          {summary ? (
+            <div className="mt-2 space-y-1.5 text-sm leading-6 text-muted">
+              <p style={clamp(3)}>{summary}</p>
+              {notes.map((note, index) => (
+                <p key={`${card.name}-note-${index}`} style={clamp(2)}>
+                  {note}
+                </p>
+              ))}
+              {hasExpandableDetails ? (
+                <button
+                  type="button"
+                  className="text-[13px] font-bold text-foreground underline underline-offset-4"
+                  onClick={() => setDetailsExpanded((current) => !current)}
+                  aria-expanded={detailsExpanded}
                 >
-                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gray-400">
-                    {fact.label}
-                  </p>
-                  {isOptions ? (
-                    <div className="mt-2">
-                      <button
-                        type="button"
-                        className="w-full rounded-lg bg-[var(--accent)] px-3 py-2 text-left text-[12px] font-black text-white"
-                        onClick={() => setOptionsOpen(true)}
-                      >
-                        옵션 선택
-                      </button>
-                      {selectionDetails.count > 0 ? (
-                        <p className="mt-2 text-[12px] font-semibold leading-5 text-gray-600">
-                          선택 {selectionDetails.count}개 · +
-                          {new Intl.NumberFormat("ko-KR").format(selectionDetails.addPrice)}원
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : isNutrition && factEntries.length > 0 ? (
-                    <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
-                      {factEntries.map((entry, index) => (
-                        <div key={`${card.name}-${fact.label}-${index}`} className="min-w-0">
-                          {entry.label ? (
-                            <p className="text-[11px] font-semibold leading-4 text-gray-500">
-                              {entry.label}
-                            </p>
-                          ) : null}
-                          <p className="mt-0.5 text-[13px] font-bold leading-5 text-gray-700">
-                            {entry.value}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="mt-1 text-[13px] font-semibold leading-5 text-gray-700">
-                      {fact.value}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
-
-        <div className="mt-auto space-y-4 pt-2">
-          {allergy ? (
-            <div className="flex h-[96px] flex-col justify-center rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3">
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-700">
-                알레르기
-              </p>
-              <p
-                className="mt-2 overflow-hidden text-[13px] leading-6 text-amber-900"
-                style={{
-                  display: "-webkit-box",
-                  WebkitBoxOrient: "vertical",
-                  WebkitLineClamp: 2,
-                }}
-              >
-                {allergy}
-              </p>
+                  {detailsExpanded ? "접기" : "더보기"}
+                </button>
+              ) : null}
             </div>
           ) : null}
-          <div className="flex items-end justify-between border-t border-gray-100 pt-4">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
-              가격
-            </p>
-            <span className="text-xl font-black tracking-tight text-[var(--accent)]">
-              {formattedPrice}원
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              ["delivery", "배달"],
-              ["pickup", "포장"],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className={[
-                  "h-10 rounded-lg border text-[12px] font-black transition",
-                  orderType === value
-                    ? "border-[var(--accent)] bg-red-50 text-[var(--accent)]"
-                    : "border-gray-200 bg-white text-gray-600",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                onClick={() => setOrderType(value as OrderType)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+
+          {listFacts.length > 0 || allergy ? (
+            <dl className="mt-4 border-t border-dashed border-line text-sm">
+              {listFacts.map((fact) => {
+                const isOptions = fact.label === "옵션" && optionGroups.length > 0;
+                const value =
+                  fact.label === "영양"
+                    ? getFactEntries(fact.value)
+                        .map((entry) =>
+                          entry.label ? `${entry.label} ${entry.value}` : entry.value,
+                        )
+                        .join(", ")
+                    : fact.value;
+
+                return (
+                  <div
+                    key={`${card.name}-${fact.label}`}
+                    className="flex items-center justify-between gap-4 border-b border-dashed border-line py-2"
+                  >
+                    <dt className="shrink-0 text-muted">{fact.label}</dt>
+                    <dd className="text-right font-medium text-foreground">
+                      {isOptions ? (
+                        <button
+                          type="button"
+                          className="h-8 rounded-lg border border-foreground px-2.5 text-[13px] font-bold transition-colors hover:bg-foreground hover:text-white"
+                          onClick={() => setOptionsOpen(true)}
+                        >
+                          {selectionDetails.count > 0
+                            ? selectionDetails.addPrice > 0
+                              ? `${selectionDetails.count}개 선택, +${won(selectionDetails.addPrice)}원`
+                              : `${selectionDetails.count}개 선택`
+                            : "옵션 고르기"}
+                        </button>
+                      ) : (
+                        value
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
+              {allergy ? (
+                <div className="flex justify-between gap-4 border-b border-dashed border-line py-2">
+                  <dt className="shrink-0 text-muted">알레르기</dt>
+                  <dd className="text-right font-medium text-foreground">{allergy}</dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : null}
+
           <button
             type="button"
-            className="h-11 w-full rounded-xl bg-[#1a1a1a] text-sm font-black text-white transition hover:bg-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-5 h-12 w-full rounded-lg bg-accent text-base font-bold text-white transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
             disabled={isLoading}
-            onClick={handleOrderSelected}
+            onClick={handleAddToCart}
           >
-            주문 준비
+            {won(totalPrice)}원 장바구니에 담기
           </button>
         </div>
-      </div>
-    </article>
-    {optionsOpen ? (
-      <OptionSelectorModal
-        basePrice={card.price}
-        groups={optionGroups}
-        menuName={card.name}
-        onClose={() => setOptionsOpen(false)}
-        onSelectionChange={setSelectedOptions}
-        selection={selectedOptions}
-      />
-    ) : null}
+      </article>
+      {optionsOpen ? (
+        <OptionSelectorModal
+          basePrice={card.price}
+          groups={optionGroups}
+          menuName={card.name}
+          onClose={() => setOptionsOpen(false)}
+          onSelectionChange={setSelectedOptions}
+          selection={selectedOptions}
+        />
+      ) : null}
     </>
+  );
+}
+
+interface MenuRowProps {
+  card: MenuCardType;
+  onSelect: () => void;
+}
+
+/** 전단지 메뉴판의 한 줄. 누르면 큰 자리로 올라간다 */
+export function MenuRow({ card, onSelect }: MenuRowProps) {
+  return (
+    <button
+      type="button"
+      data-testid="menu-other"
+      onClick={onSelect}
+      className="group flex w-full items-baseline justify-between gap-4 border-b border-dashed border-line py-3 text-left"
+    >
+      <span className="min-w-0">
+        <span className="block font-display text-lg leading-snug text-foreground group-hover:underline group-hover:underline-offset-4">
+          {card.name}
+        </span>
+        {card.recommendationReason ? (
+          <span className="mt-0.5 block truncate text-sm text-muted">
+            {card.recommendationReason}
+          </span>
+        ) : null}
+      </span>
+      <span
+        data-testid="menu-price"
+        className="shrink-0 font-display text-lg tabular-nums text-foreground"
+      >
+        {won(card.price)}원
+      </span>
+    </button>
   );
 }

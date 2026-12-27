@@ -15,5 +15,6 @@
 - [x] `requirements.txt`에 Redis 캐시 의존성 추가
 - [x] 로컬 설정과 평가 실행 산출물의 Git 제외 규칙 보완
 - [x] API/SSE 응답과 retrieval source 계약 통일
+- [x] 규칙 문서 이름을 `CLAUDE.md`로 통일, `AGENTS.md`는 안내만 남김, 끝난 설계 문서를 `docs/archive/`로 이동
 
 ## 미완료

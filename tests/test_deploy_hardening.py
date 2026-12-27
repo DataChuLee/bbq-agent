@@ -25,7 +25,7 @@ def client(monkeypatch):
 
 
 def test_order_node_without_flag_does_not_run_browser(monkeypatch) -> None:
-    from graph.graph import order_browser_agent_node
+    from graph.nodes.order import order_browser_agent_node
 
     monkeypatch.delenv("BBQ_ORDER_ENABLED", raising=False)
     state: Any = {
@@ -39,7 +39,7 @@ def test_order_node_without_flag_does_not_run_browser(monkeypatch) -> None:
         "cs_results": {},
     }
 
-    with patch("graph.graph.prepare_bbq_order.func") as mock_prepare:
+    with patch("graph.nodes.order.prepare_bbq_order.func") as mock_prepare:
         result = asyncio.run(order_browser_agent_node(state))
 
     mock_prepare.assert_not_called()

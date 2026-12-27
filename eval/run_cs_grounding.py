@@ -114,8 +114,8 @@ def _raw_search_cs():
     """고객 문구로 바꾸기 전의 search_cs다. 이전 시스템을 같은 조건으로 다시 재기 위해 남긴다."""
     from langchain_core.tools import tool
 
-    from tools.cs_query_rules import keep_cs_query
-    from tools.cs_retrieval import build_cs_retriever
+    from retrieval.cs_query_rules import keep_cs_query
+    from retrieval.cs_search import build_cs_retriever
     from tools.search_cs import search_cs
 
     @tool("search_cs", description=search_cs.description)
@@ -141,7 +141,7 @@ def _service_search_cs(retriever_loader):
     from langchain_core.tools import tool
     from langgraph.prebuilt import InjectedState
 
-    from tools.cs_retrieval import NO_MATCH_MESSAGE, CsSearchService
+    from retrieval.cs_search import NO_MATCH_MESSAGE, CsSearchService
     from tools.search_cs import retrieval_query, search_cs
 
     @tool("search_cs", description=search_cs.description)
@@ -199,8 +199,9 @@ def _build_agent(system: str):
     from langchain_openai import ChatOpenAI
     from langgraph.prebuilt import create_react_agent
 
-    from graph.graph import CS_SYSTEM_PROMPT, _ReActState
-    from tools.cs_retrieval import build_cs_hierarchical_retriever, build_cs_retriever
+    from graph.prompts import CS_SYSTEM_PROMPT
+    from graph.state import ReActState
+    from retrieval.cs_search import build_cs_hierarchical_retriever, build_cs_retriever
     from tools.search_cs import search_cs
 
     prompt, tool = {
@@ -222,7 +223,7 @@ def _build_agent(system: str):
         model=ChatOpenAI(model="gpt-4o-mini", temperature=0),
         tools=[tool],
         prompt=prompt,
-        state_schema=_ReActState,
+        state_schema=ReActState,
     )
 
 
@@ -268,7 +269,7 @@ assert leaked_terms("매장에 확인해 안내드리겠습니다.") == []
 async def _answer(agent, query: str) -> tuple[str, list[str]]:
     from langchain_core.messages import HumanMessage, ToolMessage
 
-    from graph.graph import _extract_response
+    from graph.messages import extract_response
 
     result = await agent.ainvoke(
         {
@@ -288,7 +289,7 @@ async def _answer(agent, query: str) -> tuple[str, list[str]]:
                 ]
             except (json.JSONDecodeError, AttributeError):
                 continue
-    return str(_extract_response(result["messages"]).get("message", "")), retrieved
+    return str(extract_response(result["messages"]).get("message", "")), retrieved
 
 
 def _judge_llm(model: str):

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from tools.cs_retrieval import NO_CATEGORY, CsHierarchicalRetriever, CsSearchService
+from retrieval.cs_search import NO_CATEGORY, CsHierarchicalRetriever, CsSearchService
 
 
 @dataclass

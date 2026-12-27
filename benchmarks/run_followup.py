@@ -23,8 +23,9 @@ DEFAULT_OUTPUT_DIR = ROOT / "benchmarks" / "results"
 
 
 async def run_case(case: dict[str, Any]) -> dict[str, Any]:
-    from graph.graph import menu_followup_node
-    from tools.search_menu import FOLLOWUP_TOP_K, search_menu_results
+    from graph.nodes.menu import menu_followup_node
+    from retrieval.menu_search import FOLLOWUP_TOP_K
+    from tools.search_menu import search_menu_results
 
     initial_query = str(case["initial_query"])
     candidates = await asyncio.to_thread(

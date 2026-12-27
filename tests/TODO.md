@@ -22,5 +22,16 @@
 - [x] 골든셋 `_require_data()` 주석·skip 메시지를 "Data/ 대부분 제외"로 정정 (`docs/specs/goldset-data-wording.md`, #5)
 - [x] `conftest.py`로 `OPENAI_API_KEY` 없을 때 테스트용 placeholder 지정 (`docs/specs/test-openai-key-default.md`)
 - [x] `qa_evidence` 테스트 이식 (단위 2개 파일 기본 실행, 브라우저 2개 파일은 `browser` 마커로 기본 제외)
+- [x] 담기 버튼 자동 메시지가 백엔드 담기 규칙에 걸리는지 검증 (`test_order_message_marker.py`, 예시는 `frontend/e2e/fixtures/order-messages.json`과 공유, `docs/specs/chat-redesign.md`)
+- [x] CS 전처리 테스트를 `test_cs_query_rules.py`로 옮겨 eval 복사본을 거치지 않고 `tools/cs_query_rules.py`를 직접 import
+- [x] `benchmarks/`의 메트릭 테스트 2개를 옮겨 기본 pytest·CI에서 실행
+- [x] 하위 폴더가 상위 계층을 import하지 못하게 막는 테스트 추가 (`test_import_boundaries.py`)
+- [x] 브라우저 실행이 시간 초과되면 프로세스를 종료하는지 검증
+- [x] 주문 상태 판정과 지시문 생성 단위 테스트 추가 (`test_ordering.py`)
+- [x] 검색 테스트의 patch 대상을 실제로 쓰이는 `retrieval.menu_search`로 수정 (예전에는 쓰이지 않는 이름을 바꾸고 있었음)
+- [x] Redis 캐시가 pickle 값을 실행하지 않고 깨진 값을 무시하는지 검증
+- [x] Playwright 주문 흐름을 연습용 페이지와 실제 Chromium으로 검증, 주문 실행기를 서버와 같은 방식으로 띄워 보는 테스트 추가
+- [x] 브라우저 없이 되는 주문 실행기 테스트를 `test_order_browser.py`로 나누고, 브라우저 테스트를 Windows CI에서 실행
+- [x] browser-use 테스트 제거, 주문 도구 테스트를 Playwright 실행기 기준으로 정리
 
 ## 미완료

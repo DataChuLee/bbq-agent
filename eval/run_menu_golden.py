@@ -48,7 +48,7 @@ assert mcnemar_exact_p([0] * 8, [1] * 8) < 0.01
 
 
 def _systems():
-    from tools.menu_retrieval import MenuSearchService, build_self_query_retriever
+    from retrieval.menu_search import MenuSearchService, build_self_query_retriever
 
     vectorstore = build_self_query_retriever().vectorstore
     service = MenuSearchService(redis_cache=None)

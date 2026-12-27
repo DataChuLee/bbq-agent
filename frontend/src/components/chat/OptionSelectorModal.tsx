@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { SelectedOptionDetail } from "@/types/chat";
 
 type RawRecord = Record<string, unknown>;
@@ -250,6 +251,50 @@ export function OptionSelectorModal({
 }: OptionSelectorModalProps) {
   const { addPrice, count } = getSelectionDetails(groups, selection);
   const totalPrice = basePrice + addPrice;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  // 부모가 매번 새 함수를 넘겨도 아래 effect가 다시 돌지 않게 최신 onClose를 ref로 둔다
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // 열릴 때 한 번: 닫기 버튼에 포커스, Escape로 닫기, Tab은 모달 안에서만 돌기,
+  // 닫히면 연 버튼으로 포커스를 돌려준다
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const focusables = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      const inside = panelRef.current.contains(active);
+      if (event.shiftKey && (active === first || !inside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !inside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      opener?.focus();
+    };
+  }, []);
 
   const selectRequired = (groupId: string, optionId: string) => {
     onSelectionChange({
@@ -292,24 +337,21 @@ export function OptionSelectorModal({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_80px_rgba(0,0,0,0.28)]"
+        ref={panelRef}
+        className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="border-b border-gray-100 px-5 py-4">
+        <div className="border-b border-line px-5 py-4">
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[var(--accent)]">
-                옵션 선택
-              </p>
-              <h2 id="option-selector-title" className="mt-1 text-lg font-black text-gray-950">
-                {menuName}
-              </h2>
-            </div>
+            <h2 id="option-selector-title" className="text-lg font-bold text-foreground">
+              {menuName}
+            </h2>
             <button
+              ref={closeRef}
               type="button"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 text-lg font-bold text-gray-500"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-lg font-bold text-muted"
               onClick={onClose}
-              aria-label="옵션 선택 닫기"
+              aria-label="옵션 창 닫기"
             >
               ×
             </button>
@@ -320,8 +362,8 @@ export function OptionSelectorModal({
           {groups.map((group) => (
             <section key={group.id} className="space-y-3">
               <div>
-                <h3 className="text-sm font-black text-gray-900">{group.name}</h3>
-                <p className="mt-0.5 text-[11px] font-semibold text-gray-400">
+                <h3 className="text-[15px] font-bold text-foreground">{group.name}</h3>
+                <p className="mt-0.5 text-[13px] text-muted">
                   {group.requiredOptions.length > 0
                     ? "필수 선택"
                     : group.maxSelectCount > 0
@@ -335,22 +377,22 @@ export function OptionSelectorModal({
                   {group.requiredOptions.map((option) => (
                     <label
                       key={option.id}
-                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50 px-3.5 py-3"
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-line bg-white px-3.5 py-3 has-[:checked]:border-foreground"
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <input
                           type="radio"
                           name={group.id}
-                          className="h-4 w-4 accent-[var(--accent)]"
+                          className="h-4 w-4 accent-accent"
                           checked={
                             (selection.required[group.id] ??
                               group.requiredOptions[0]?.id) === option.id
                           }
                           onChange={() => selectRequired(group.id, option.id)}
                         />
-                        <span className="text-sm font-semibold text-gray-800">{option.name}</span>
+                        <span className="text-[15px] text-foreground">{option.name}</span>
                       </span>
-                      <span className="shrink-0 text-sm font-black text-gray-900">
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">
                         {option.addPrice > 0 ? `+${formatPrice(option.addPrice)}원` : "무료"}
                       </span>
                     </label>
@@ -366,18 +408,18 @@ export function OptionSelectorModal({
                     return (
                       <label
                         key={option.id}
-                        className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-gray-100 bg-white px-3.5 py-3"
+                        className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-line bg-white px-3.5 py-3 has-[:checked]:border-foreground"
                       >
                         <span className="flex min-w-0 items-center gap-3">
                           <input
                             type="checkbox"
-                            className="h-4 w-4 accent-[var(--accent)]"
+                            className="h-4 w-4 accent-accent"
                             checked={checked}
                             onChange={() => toggleOptional(group, option.id)}
                           />
-                          <span className="text-sm font-semibold text-gray-800">{option.name}</span>
+                          <span className="text-[15px] text-foreground">{option.name}</span>
                         </span>
-                        <span className="shrink-0 text-sm font-black text-gray-900">
+                        <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">
                           {option.addPrice > 0 ? `+${formatPrice(option.addPrice)}원` : "무료"}
                         </span>
                       </label>
@@ -389,22 +431,22 @@ export function OptionSelectorModal({
           ))}
         </div>
 
-        <div className="border-t border-gray-100 bg-white px-5 py-4">
+        <div className="border-t border-line bg-white px-5 py-4">
           <div className="mb-3 flex items-end justify-between">
             <div>
-              <p className="text-[11px] font-semibold text-gray-400">선택 {count}개</p>
-              <p className="text-sm font-bold text-gray-700">
+              <p className="text-[13px] text-muted">선택 {count}개</p>
+              <p className="text-sm font-bold text-foreground">
                 기본 {formatPrice(basePrice)}원
                 {addPrice > 0 ? ` + 옵션 ${formatPrice(addPrice)}원` : ""}
               </p>
             </div>
-            <p className="text-2xl font-black text-[var(--accent)]">
+            <p className="text-2xl font-bold tabular-nums text-foreground">
               {formatPrice(totalPrice)}원
             </p>
           </div>
           <button
             type="button"
-            className="h-12 w-full rounded-xl bg-[var(--accent)] text-sm font-black text-white"
+            className="h-12 w-full rounded-lg bg-accent text-[15px] font-bold text-white transition-colors hover:bg-accent-deep"
             onClick={onClose}
           >
             선택 완료

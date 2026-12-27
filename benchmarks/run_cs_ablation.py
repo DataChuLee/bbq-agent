@@ -28,7 +28,7 @@ VARIANTS = {
 
 
 def _retrieve_ids(query: str, variant: str) -> tuple[list[str], float]:
-    from tools.cs_query_rules import correct_cs_spelling, preprocess_cs_query
+    from retrieval.cs_query_rules import correct_cs_spelling, preprocess_cs_query
 
     config = VARIANTS[variant]
     normalizer = {
@@ -39,11 +39,13 @@ def _retrieve_ids(query: str, variant: str) -> tuple[list[str], float]:
     clean_query = normalizer(query)
 
     if variant == "bm25":
-        with open(ROOT / "vectorstore" / "bm25_index.pkl", "rb") as index_file:
+        from vectorstore.paths import BM25_PATH
+
+        with open(BM25_PATH, "rb") as index_file:
             retriever = pickle.load(index_file)
         retriever.k = 3
     else:
-        from tools.cs_retrieval import build_cs_retriever
+        from retrieval.cs_search import build_cs_retriever
 
         ensemble = build_cs_retriever()
         bm25_retriever, faiss_retriever = ensemble.retrievers

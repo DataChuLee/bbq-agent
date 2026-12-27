@@ -39,8 +39,8 @@ def run(
     kind: str, iterations: int, clear_cache: bool, data_path: Path = DATA_PATH
 ) -> dict[str, Any]:
     if kind == "menu":
-        from tools.menu_retrieval import MenuSearchService
-        from tools.retrieval_cache import build_redis_cache
+        from retrieval.cache import build_redis_cache
+        from retrieval.menu_search import MenuSearchService
         from tools.search_menu import MENU_REDIS_NAMESPACE, MENU_REDIS_TTL
 
         # 서비스와 같은 캐시를 재도록 namespace를 서비스 상수에서 가져온다.
@@ -50,8 +50,8 @@ def run(
             service.search, use_cache=True
         )
     else:
-        from tools.cs_retrieval import CsSearchService
-        from tools.retrieval_cache import build_redis_cache
+        from retrieval.cache import build_redis_cache
+        from retrieval.cs_search import CsSearchService
         from tools.search_cs import CS_REDIS_NAMESPACE, CS_REDIS_TTL
 
         cache = build_redis_cache(CS_REDIS_NAMESPACE, CS_REDIS_TTL)

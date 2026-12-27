@@ -15,13 +15,13 @@ from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
 
+from vectorstore.paths import BM25_PATH, FAISS_PATH
+
 load_dotenv()
 
 DATA_PATH = Path(__file__).parent.parent / "Data" / "BBQ_CS.xlsx"
 # 원본은 상담원용 매뉴얼이라 내부 정책(보상 조건 등)이 섞여 있다. 고객에게는 검수한 문구만 보낸다.
 CUSTOMER_PATH = Path(__file__).parent.parent / "Data" / "BBQ_CS_customer.csv"
-FAISS_PATH = Path(__file__).parent / "faiss_index"
-BM25_PATH = Path(__file__).parent / "bm25_index.pkl"
 
 
 # 원본에 클레임 카테고리가 비어 있는 구분은 성격이 같은 카테고리로 채운다.
