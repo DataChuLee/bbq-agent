@@ -98,6 +98,8 @@ def build_redis_cache(namespace: str, ttl: int) -> RedisRetrieverCache | None:
 
     try:
         import redis
+        from redis.backoff import NoBackoff
+        from redis.retry import Retry
     except Exception:
         return None
 
@@ -110,5 +112,9 @@ def build_redis_cache(namespace: str, ttl: int) -> RedisRetrieverCache | None:
         db=db,
         decode_responses=False,
         protocol=2,
+        # 캐시는 없어도 되므로 빨리 포기한다. 기본 재시도(10회)는 Redis가 없을 때 검색을 수십 초 멈춘다
+        socket_connect_timeout=0.2,
+        socket_timeout=1,
+        retry=Retry(NoBackoff(), 0),
     )
     return RedisRetrieverCache(client, namespace=namespace, ttl=ttl)

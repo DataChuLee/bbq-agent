@@ -1,10 +1,12 @@
 import json
 import pickle
+import socket
+import time
 
 import pytest
 from langchain_core.documents import Document
 
-from retrieval.cache import RedisRetrieverCache
+from retrieval.cache import RedisRetrieverCache, build_redis_cache
 
 
 class FakeRedis:
@@ -146,3 +148,43 @@ def test_redis_retriever_cache_ignores_malformed_value(value: bytes) -> None:
 
     assert cache.get_documents("치킨") is None
     assert cache.hit_rate == 0.0
+
+
+def test_build_redis_cache_gives_up_quickly_when_redis_is_absent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    timeouts: list[float | None] = []
+
+    def refuse(sock: socket.socket, address: object) -> None:
+        timeouts.append(sock.gettimeout())
+        raise ConnectionRefusedError
+
+    monkeypatch.setenv("REDIS_CACHE_ENABLED", "true")
+    monkeypatch.setenv("REDIS_HOST", "127.0.0.1")
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    # 캐시된 클라이언트를 다른 테스트와 나눠 쓰지 않게 lru_cache를 거치지 않는다
+    cache = build_redis_cache.__wrapped__("menu_lcel", 60)
+
+    assert cache is not None
+    assert cache.get_documents("치킨") is None
+    cache.set_documents("치킨", [Document(page_content="설명", metadata={})])
+
+    # 조회와 저장이 재시도 없이 한 번씩만 연결을 시도한다
+    assert timeouts == [0.2, 0.2]
+
+
+def test_build_redis_cache_gives_up_when_redis_does_not_respond(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # 연결은 받지만 아무 응답도 하지 않는 서버
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        monkeypatch.setenv("REDIS_CACHE_ENABLED", "true")
+        monkeypatch.setenv("REDIS_HOST", "127.0.0.1")
+        monkeypatch.setenv("REDIS_PORT", str(server.getsockname()[1]))
+        cache = build_redis_cache.__wrapped__("menu_lcel", 60)
+        assert cache is not None
+
+        started = time.monotonic()
+        assert cache.get_documents("치킨") is None
+
+    assert time.monotonic() - started < 3
