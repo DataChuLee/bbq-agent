@@ -23,7 +23,7 @@ python -m vectorstore.build_cs_index
 | --- | --- | --- |
 | `OPENAI_API_KEY` | 없음 (필수) | 답변 생성과 임베딩 |
 | `BACKEND_URL` | `http://localhost:8000` | 프론트엔드 서버가 부르는 백엔드 주소 |
-| `REDIS_CACHE_ENABLED` | `true` | 검색 캐시. Redis가 없어도 검색은 동작 |
+| `REDIS_CACHE_ENABLED` | `true` | 검색 캐시. Redis를 쓰지 않으면 `false`로 설정. 켜 둔 채 Redis가 없으면 검색은 되지만 크게 느려질 수 있음 |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_DB` | `localhost`, `6379`, `0` | Redis 연결 |
 | `ADMIN_API_TOKEN` | 없음 | 관리 API(`/knowledge/*`)의 `X-Admin-Token` 값. 없으면 항상 403 |
 | `BBQ_ORDER_ENABLED` | 꺼짐 | `true`면 서버에서 브라우저를 띄워 주문을 준비. 로컬에서만 사용 |
