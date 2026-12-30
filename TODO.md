@@ -2,6 +2,7 @@
 
 ## 완료
 - [x] README.md 작성
+- [x] README.md 실행 방법을 줄이고 테스트 명령을 `docs/SETUP.md`로 이동
 - [x] README.md 아키텍처 그림, 사례 제목, 테스트 항목을 포트폴리오 v14 양식으로 정리
 - [x] README.md를 포트폴리오 목차로 재작성, 상세 설정은 `docs/SETUP.md`로 분리
 - [x] 루트 `CLAUDE.md`를 전역 작업 지침 문서로 재구성

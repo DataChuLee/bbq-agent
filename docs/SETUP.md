@@ -1,6 +1,6 @@
 # 설정
 
-README의 실행 방법에 더해 필요한 데이터, 환경 변수, 주문 준비 기능을 정리합니다.
+README의 실행 방법에 더해 필요한 데이터, 환경 변수, 주문 준비 기능, 테스트 방법을 정리합니다.
 
 ## 데이터와 인덱스
 
@@ -42,4 +42,13 @@ python -m playwright install chromium
 ```bash
 pip install pytest
 pytest -m browser tests/test_playwright_order.py
+```
+
+## 테스트
+
+저장소 루트에서 실행합니다. 실제 브라우저와 LLM이 필요한 테스트는 기본으로 제외됩니다.
+
+```bash
+pip install pytest
+pytest tests
 ```
