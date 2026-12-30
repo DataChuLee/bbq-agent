@@ -145,7 +145,7 @@ nDCG@5 차이의 95% 신뢰구간이 [-0.006, 0.270]으로 0을 포함해, 개�
 
 ## 실행 방법
 
-Python 3.11, Node.js 20, OpenAI API 키가 필요합니다. 메뉴와 고객센터 원본 데이터는 공개하지 않으므로, 저장소만 받아서는 검색 답변까지 실행할 수 없습니다. 필요한 데이터는 [설정 문서](docs/SETUP.md)에 있습니다. Redis는 선택 사항입니다. 쓰지 않으면 환경 변수 `REDIS_CACHE_ENABLED=false`로 꺼 주세요. 켜 둔 채 Redis가 없어도 검색은 되지만, 매번 연결을 시도하느라 약 1초 늦어질 수 있습니다.
+Python 3.11, Node.js 20, OpenAI API 키가 필요합니다. 메뉴와 고객센터 원본 데이터는 공개하지 않아 저장소만으로는 검색 답변까지 실행할 수 없습니다.
 
 ```bash
 # 백엔드 (환경 변수 OPENAI_API_KEY 필요)
@@ -156,14 +156,9 @@ uvicorn main:app --reload
 cd frontend
 npm install
 npm run dev
-
-# 테스트 (저장소 루트)
-pip install pytest
-pytest tests
 ```
 
-- [설정 문서](docs/SETUP.md): 데이터와 인덱스, 환경 변수, 주문 준비 기능
-- [API 문서](docs/API.md): 세션, 응답 생성, SSE, 관리 API
+데이터 준비, 환경 변수, Redis, 테스트 실행은 [설정 문서](docs/SETUP.md), API는 [API 문서](docs/API.md)에 있습니다.
 
 ## 한계와 개선 계획
 
